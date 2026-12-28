@@ -30,3 +30,40 @@ body.dark-mode .nav-links.is-open{background:#142433}
 body.dark-mode .modal-close{background:#24394b;color:#e5edf4}
 body.dark-mode .private-result .private-value{color:#e5edf4}
 @media(max-width:650px){.nav-tools{margin-left:auto}.documentation-section{padding:25px;align-items:flex-start;flex-direction:column}.audio-control{right:16px;bottom:16px}.nav-bar{gap:10px}}
+
+
+/* Public documentation library */
+.documentation-section{display:block}
+.documentation-heading{margin-bottom:24px}
+.documentation-toolbar{display:flex;gap:12px;margin:22px 0;max-width:760px}
+.documentation-search{display:flex;align-items:center;gap:10px;flex:1;background:var(--white);border:1px solid var(--line);border-radius:13px;padding:0 15px;color:var(--muted)}
+.documentation-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);padding:13px 0;font:inherit}
+.documentation-toolbar select{border:1px solid var(--line);border-radius:13px;background:var(--white);color:var(--ink);padding:0 14px;font:inherit}
+.documentation-status{font-size:.82rem;color:var(--muted);margin:10px 0 16px}
+.documentation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.documentation-card{min-width:0;overflow:hidden;background:var(--white);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.documentation-preview{width:100%;height:190px;border:0;background:#eaf1f6;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.documentation-preview img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.documentation-preview:hover img{transform:scale(1.04)}
+.documentation-pdf-icon{font-size:3.7rem;color:#d94b4b}
+.documentation-card-body{padding:17px}
+.documentation-category{font-size:.63rem;font-weight:800;letter-spacing:.12em;color:#258bbd}
+.documentation-card h3{font:700 1rem 'Manrope',sans-serif;color:var(--navy);margin:7px 0;overflow-wrap:anywhere}
+.documentation-card p{font-size:.8rem;color:var(--muted);min-height:42px;overflow-wrap:anywhere}
+.documentation-actions{display:flex;align-items:center;gap:9px;margin-top:15px}
+.documentation-view-button,.documentation-download-button{border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:.75rem;font-weight:700;cursor:pointer}
+.documentation-view-button{background:var(--white);color:var(--navy)}
+.documentation-download-button{background:var(--navy);color:#fff}
+.documentation-viewer{display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;padding:20px}
+.documentation-viewer.is-open{display:flex}
+.documentation-viewer-backdrop{position:absolute;inset:0;background:#07111acc}
+.documentation-viewer-panel{position:relative;width:min(100%,1000px);height:min(88vh,780px);background:var(--white);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.documentation-viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 17px;border-bottom:1px solid var(--line);color:var(--ink)}
+.documentation-viewer-bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.documentation-viewer-bar button{width:36px;height:36px;border:0;border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}
+.documentation-viewer-content{flex:1;min-height:0;display:grid;place-items:center;background:#101820}
+.documentation-viewer-content img{max-width:100%;max-height:100%;object-fit:contain}
+.documentation-viewer-content iframe{width:100%;height:100%;border:0;background:white}
+body.dark-mode .documentation-search,body.dark-mode .documentation-toolbar select,body.dark-mode .documentation-view-button{background:#142433;color:#e5edf4;border-color:#263b4d}
+@media(max-width:900px){.documentation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.documentation-toolbar{flex-direction:column}.documentation-toolbar select{min-height:45px}.documentation-grid{grid-template-columns:1fr}.documentation-preview{height:210px}.documentation-viewer{padding:8px}.documentation-viewer-panel{height:94vh}}
