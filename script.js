@@ -91,11 +91,22 @@ document.getElementById("year").textContent=new Date().getFullYear();
 
 /* Theme, language, documentation and background audio */
 const themeToggle=document.getElementById("theme-toggle");
+const skyScene=document.getElementById("sky-scene");
 const savedTheme=localStorage.getItem("portfolio-theme");
 if(savedTheme==="dark")document.body.classList.add("dark-mode");
-function syncThemeIcon(){themeToggle.innerHTML=document.body.classList.contains("dark-mode")?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>';}
+function syncThemeIcon(){
+  const isDark=document.body.classList.contains("dark-mode");
+  themeToggle.innerHTML=isDark?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>';
+  themeToggle.setAttribute("aria-label",isDark?"Switch to daytime theme":"Switch to nighttime theme");
+  if(skyScene)skyScene.setAttribute("data-theme",isDark?"night":"day");
+}
 syncThemeIcon();
-themeToggle.addEventListener("click",()=>{document.body.classList.toggle("dark-mode");localStorage.setItem("portfolio-theme",document.body.classList.contains("dark-mode")?"dark":"light");syncThemeIcon();});
+themeToggle.addEventListener("click",()=>{
+  document.body.classList.toggle("dark-mode");
+  const isDark=document.body.classList.contains("dark-mode");
+  localStorage.setItem("portfolio-theme",isDark?"dark":"light");
+  syncThemeIcon();
+});
 const translations={
 "STUDENT PORTFOLIO · EAST KALIMANTAN, INDONESIA":"PORTOFOLIO PELAJAR · KALIMANTAN TIMUR, INDONESIA",
 "Curious mind.":"Pikiran yang ingin tahu.","Practical ideas.":"Ide yang bermanfaat.",
