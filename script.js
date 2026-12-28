@@ -63,6 +63,30 @@ window.addEventListener("message",event=>{
 const menuToggle=document.getElementById("menu-toggle"),navLinks=document.querySelector(".nav-links");
 menuToggle.addEventListener("click",()=>{const open=navLinks.classList.toggle("is-open");menuToggle.setAttribute("aria-expanded",String(open));});
 navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{navLinks.classList.remove("is-open");menuToggle.setAttribute("aria-expanded","false");}));
+/* Keep the selected navigation item synchronized with the visible section. */
+const sectionLinks=[...navLinks.querySelectorAll('a[href^="#"]')];
+const observedSections=sectionLinks.map(link=>document.querySelector(link.getAttribute("href"))).filter(Boolean);
+function setActiveNav(sectionId){
+  sectionLinks.forEach(link=>{
+    const active=link.getAttribute("href")==="#"+sectionId;
+    link.classList.toggle("active",active);
+    if(active)link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  });
+}
+sectionLinks.forEach(link=>link.addEventListener("click",()=>{
+  const target=link.getAttribute("href").slice(1);
+  setActiveNav(target);
+}));
+if("IntersectionObserver" in window&&observedSections.length){
+  const navObserver=new IntersectionObserver(entries=>{
+    const visible=entries.filter(entry=>entry.isIntersecting)
+      .sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+    if(visible)setActiveNav(visible.target.id);
+  },{rootMargin:"-105px 0px -58% 0px",threshold:[0,.1,.25,.5]});
+  observedSections.forEach(section=>navObserver.observe(section));
+}
+
 document.getElementById("year").textContent=new Date().getFullYear();
 
 /* Theme, language, documentation and background audio */
