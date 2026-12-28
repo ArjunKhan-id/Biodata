@@ -88,7 +88,7 @@ const walker=document.createTreeWalker(document.querySelector(".page-shell"),Nod
 while(walker.nextNode()){const n=walker.currentNode;if(n.nodeValue.trim())textNodes.push({node:n,en:n.nodeValue.trim()});}
 languageToggle.addEventListener("click",()=>{
  currentLanguage=currentLanguage==="en"?"id":"en";document.documentElement.lang=currentLanguage;languageToggle.textContent=currentLanguage==="en"?"ID":"EN";
- textNodes.forEach(({node,en})=>{const key=en.replace(/\s+/g," ");if(currentLanguage==="id"&&translations[key])node.nodeValue=node.nodeValue.replace(en,translations[key]);else if(currentLanguage==="en"){const found=Object.entries(translations).find(([,id])=>id===key);if(found)node.nodeValue=node.nodeValue.replace(en,found[0]);}});
+ textNodes.forEach(({node,en})=>{const current=node.nodeValue;const key=current.trim().replace(/\s+/g," ");let replacement=null;if(currentLanguage==="id")replacement=translations[en.replace(/\s+/g," ")];else replacement=Object.entries(translations).find(([,id])=>id===key)?.[0];if(replacement)node.nodeValue=current.replace(current.trim(),replacement);});
 });
 const audio=document.getElementById("background-audio"),audioToggle=document.getElementById("audio-toggle");
 audioToggle.addEventListener("click",async()=>{if(audio.paused){try{await audio.play();audioToggle.innerHTML='<i class="fa-solid fa-volume-high"></i>';audioToggle.setAttribute("aria-label","Pause background music");}catch(e){audioToggle.innerHTML='<i class="fa-solid fa-volume-xmark"></i>';}}else{audio.pause();audioToggle.innerHTML='<i class="fa-solid fa-volume-xmark"></i>';audioToggle.setAttribute("aria-label","Play background music");}});
