@@ -7,7 +7,7 @@ const clientId=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toStri
 form.addEventListener("submit",event=>{event.preventDefault();const password=input.value;if(!password)return;button.disabled=true;message.style.color="#718292";message.textContent="Checking password…";
 google.script.run.withSuccessHandler(result=>{if(!result||!result.ok){message.style.color="#b33d35";message.textContent=result&&result.message?result.message:"Unable to authenticate.";button.disabled=false;return;}
 message.style.color="#26845c";message.textContent="Password accepted. Loading biodata…";
-google.script.run.withSuccessHandler(data=>{input.value="";window.parent.postMessage({type:"BIODATA_AUTH_SUCCESS",payload:data},"*");}).withFailureHandler(error=>{message.style.color="#b33d35";message.textContent=error&&error.message?error.message:"Could not load private biodata.";button.disabled=false;}).getPrivateData(result.token);
+google.script.run.withSuccessHandler(data=>{input.value="";window.top.postMessage({type:"BIODATA_AUTH_SUCCESS",payload:data},"*");}).withFailureHandler(error=>{message.style.color="#b33d35";message.textContent=error&&error.message?error.message:"Could not load private biodata.";button.disabled=false;}).getPrivateData(result.token);
 }).withFailureHandler(error=>{message.style.color="#b33d35";message.textContent=error&&error.message?error.message:"Authentication service unavailable.";button.disabled=false;}).verifyPassword(password,clientId);
 });
 </script></body></html>
