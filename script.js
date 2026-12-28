@@ -92,6 +92,61 @@ languageToggle.addEventListener("click",()=>{
 });
 const audio=document.getElementById("background-audio"),audioToggle=document.getElementById("audio-toggle");
 audioToggle.addEventListener("click",async()=>{if(audio.paused){try{await audio.play();audioToggle.innerHTML='<i class="fa-solid fa-volume-high"></i>';audioToggle.setAttribute("aria-label","Pause background music");}catch(e){audioToggle.innerHTML='<i class="fa-solid fa-volume-xmark"></i>';}}else{audio.pause();audioToggle.innerHTML='<i class="fa-solid fa-volume-xmark"></i>';audioToggle.setAttribute("aria-label","Play background music");}});
-const DOCUMENTATION_URL="";
-const docLink=document.getElementById("documentation-drive"),heroDoc=document.getElementById("documentation-link");
-if(DOCUMENTATION_URL){docLink.href=DOCUMENTATION_URL;docLink.target="_blank";docLink.rel="noopener noreferrer";heroDoc.href=DOCUMENTATION_URL;heroDoc.target="_blank";heroDoc.rel="noopener noreferrer";}
+/* Public documentation library: Drive stores files; this page renders them. */
+const DOCS_API_URL=PRIVATE_ACCESS_CONFIG.appsScriptUrl;
+const docsGrid=document.getElementById("documentation-grid");
+const docsStatus=document.getElementById("documentation-status");
+const docsSearch=document.getElementById("documentation-search");
+const docsFilter=document.getElementById("documentation-filter");
+const docsViewer=document.getElementById("documentation-viewer");
+const docsViewerTitle=document.getElementById("documentation-viewer-title");
+const docsViewerContent=document.getElementById("documentation-viewer-content");
+let documentationFiles=[];
+function loadDocumentation(){
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(DOCS_API_URL)){docsStatus.textContent="Documentation service is not configured.";return;}
+  const callbackName="__docsCallback"+Date.now();
+  const script=document.createElement("script");
+  const timeout=setTimeout(()=>{cleanup();docsStatus.textContent="Could not load documentation. Please try again later.";},15000);
+  function cleanup(){clearTimeout(timeout);script.remove();try{delete window[callbackName];}catch(e){window[callbackName]=undefined;}}
+  window[callbackName]=(response)=>{cleanup();if(!response||response.ok!==true||!Array.isArray(response.files)){docsStatus.textContent=(response&&response.message)||"Could not load documentation.";return;}documentationFiles=response.files;renderDocumentation();};
+  script.onerror=()=>{cleanup();docsStatus.textContent="Could not connect to the documentation service.";};
+  script.src=DOCS_API_URL+"?action=list&callback="+encodeURIComponent(callbackName)+"&_="+Date.now();
+  document.head.appendChild(script);
+}
+function renderDocumentation(){
+  const query=docsSearch.value.trim().toLowerCase(),filter=docsFilter.value;
+  const filtered=documentationFiles.filter(file=>{
+    const matchesType=filter==="all"||(filter==="image"&&file.kind==="image")||(filter==="pdf"&&file.kind==="pdf");
+    const haystack=[file.name,file.description,file.category].join(" ").toLowerCase();
+    return matchesType&&haystack.includes(query);
+  });
+  docsGrid.replaceChildren();
+  docsStatus.textContent=filtered.length?filtered.length+" file(s) found.":"No matching documentation found.";
+  filtered.forEach(file=>{
+    const card=document.createElement("article");card.className="documentation-card";
+    const preview=document.createElement("button");preview.type="button";preview.className="documentation-preview";preview.setAttribute("aria-label","Preview "+file.name);
+    if(file.kind==="image"){const img=document.createElement("img");img.src=file.thumbnailUrl;img.alt=file.name;img.loading="lazy";preview.appendChild(img);}
+    else{const icon=document.createElement("span");icon.className="documentation-pdf-icon";icon.innerHTML='<i class="fa-solid fa-file-pdf"></i>';preview.appendChild(icon);}
+    preview.addEventListener("click",()=>openDocumentationPreview(file));
+    const body=document.createElement("div");body.className="documentation-card-body";
+    const category=document.createElement("span");category.className="documentation-category";category.textContent=file.kind==="pdf"?"PDF DOCUMENT":"PHOTO";
+    const title=document.createElement("h3");title.textContent=file.name;
+    const description=document.createElement("p");description.textContent=file.description||"No description provided.";
+    const actions=document.createElement("div");actions.className="documentation-actions";
+    const view=document.createElement("button");view.type="button";view.className="documentation-view-button";view.textContent="Preview";view.addEventListener("click",()=>openDocumentationPreview(file));
+    const download=document.createElement("a");download.className="documentation-download-button";download.href=file.downloadUrl;download.target="_blank";download.rel="noopener noreferrer";download.innerHTML='Download <i class="fa-solid fa-download"></i>';
+    actions.append(view,download);body.append(category,title,description,actions);card.append(preview,body);docsGrid.appendChild(card);
+  });
+}
+function openDocumentationPreview(file){
+  docsViewerTitle.textContent=file.name;docsViewerContent.replaceChildren();
+  if(file.kind==="image"){const img=document.createElement("img");img.src=file.previewUrl;img.alt=file.name;docsViewerContent.appendChild(img);}
+  else{const frame=document.createElement("iframe");frame.src=file.previewUrl;frame.title="PDF preview: "+file.name;frame.loading="lazy";docsViewerContent.appendChild(frame);}
+  docsViewer.classList.add("is-open");docsViewer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+}
+function closeDocumentationPreview(){docsViewer.classList.remove("is-open");docsViewer.setAttribute("aria-hidden","true");docsViewerContent.replaceChildren();document.body.style.overflow="";}
+docsSearch.addEventListener("input",renderDocumentation);docsFilter.addEventListener("change",renderDocumentation);
+document.getElementById("documentation-viewer-close").addEventListener("click",closeDocumentationPreview);
+docsViewer.querySelector("[data-close-document]").addEventListener("click",closeDocumentationPreview);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&docsViewer.classList.contains("is-open"))closeDocumentationPreview();});
+loadDocumentation();
