@@ -31,3 +31,7 @@ GitHub Pages portfolio with public academic/technology content and a separate pa
 - Anyone who knows the shared password can view the private data. Use a unique password and share it only with intended recipients.
 - Do not put highly sensitive identifiers or information that should never be shared online behind a shared password. For stronger privacy, use Google-account-based access controls and restrict the Web App audience.
 - The public page intentionally omits home address, personal phone, exact birth date, physical measurements, and private email.
+
+
+## Important: previous public history
+Removing the old CV and private fields from the latest branch does not erase earlier Git commits, cached copies, forks, or downloads. Because the previous public page contained personal contact and address information, treat those details as already exposed. If the repository must no longer contain that historical data, rewrite the repository history (for example with `git filter-repo`) and force-push the cleaned history; this is a separate, destructive operation and should be done carefully.
