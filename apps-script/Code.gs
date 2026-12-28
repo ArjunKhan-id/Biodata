@@ -4,7 +4,40 @@
  * Deploy as Web App: Execute as Me; access: Anyone.
  */
 const SESSION_TTL_SECONDS=20*60,MAX_ATTEMPTS=5,LOCKOUT_SECONDS=10*60;
-function doGet(){return HtmlService.createHtmlOutputFromFile("Login").setTitle("Private Biodata Access").setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);}
+function doGet(e){
+  const params=e&&e.parameter?e.parameter:{};
+  if(params.action==="list")return publicDocumentationResponse_(params.callback||"");
+  return HtmlService.createHtmlOutputFromFile("Login").setTitle("Private Biodata Access").setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+function publicDocumentationResponse_(callback){
+  const result=listPublicDocumentation_();
+  const safeCallback=/^[A-Za-z_$][0-9A-Za-z_$\.]{0,100}$/.test(callback)?callback:"";
+  if(safeCallback)return ContentService.createTextOutput(safeCallback+"("+JSON.stringify(result)+");").setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}
+function listPublicDocumentation_(){
+  const folderId=PropertiesService.getScriptProperties().getProperty("DOCUMENTATION_FOLDER_ID");
+  if(!folderId)return{ok:false,message:"Documentation folder is not configured.",files:[]};
+  let folder;try{folder=DriveApp.getFolderById(folderId);}catch(err){return{ok:false,message:"The documentation folder could not be accessed.",files:[]};}
+  const iterator=folder.getFiles(),files=[];
+  while(iterator.hasNext()&&files.length<100){
+    const file=iterator.next(),mime=file.getMimeType(),isImage=mime.indexOf("image/")===0,isPdf=mime==="application/pdf";
+    if(!isImage&&!isPdf)continue;
+    const access=file.getSharingAccess();
+    if(access!==DriveApp.Access.ANYONE_WITH_LINK&&access!==DriveApp.Access.ANYONE)continue;
+    const id=file.getId(),name=file.getName();
+    files.push({
+      id:id,name:name,mimeType:mime,kind:isImage?"image":"pdf",
+      description:file.getDescription()||"",category:isImage?"Photo":"PDF",
+      updatedAt:file.getLastUpdated().toISOString(),
+      thumbnailUrl:isImage?"https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w1000":"",
+      previewUrl:isImage?"https://drive.google.com/uc?export=view&id="+encodeURIComponent(id):"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview",
+      downloadUrl:"https://drive.google.com/uc?export=download&id="+encodeURIComponent(id)
+    });
+  }
+  files.sort(function(a,b){return b.updatedAt.localeCompare(a.updatedAt);});
+  return{ok:true,files:files};
+}
 function verifyPassword(password,clientId){
   if(typeof password!=="string"||!password||typeof clientId!=="string"||!/^[a-zA-Z0-9_-]{20,80}$/.test(clientId))return{ok:false,message:"Invalid request. Please reload and try again."};
   const cache=CacheService.getScriptCache(),key="attempts:"+clientId,attempts=Number(cache.get(key)||0);
