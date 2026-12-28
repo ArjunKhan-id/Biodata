@@ -88,3 +88,67 @@ body.dark-mode .documentation-search,body.dark-mode .documentation-toolbar selec
 .private-close-button{margin-top:16px}
 body.dark-mode .private-section{background:#102131;border-color:#263b4d}
 @media(max-width:560px){.modal-card{padding:25px 16px}.private-section .private-row{grid-template-columns:1fr;gap:4px}.private-cv-viewer{height:58vh}.private-tabs{position:sticky;top:0;background:var(--white);z-index:2}}
+
+
+/* Sticky navigation, clear active section, and accessible dark-mode controls */
+html{scroll-padding-top:88px}
+section[id]{scroll-margin-top:88px}
+.nav-bar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(245,248,251,.94);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.nav-links a{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:38px;padding:7px 13px;border:1px solid transparent;
+  border-radius:11px;transition:background .18s,border-color .18s,color .18s;
+}
+.nav-links a:hover{background:#eaf4fa;border-color:#d7e9f2;color:#176f9f}
+.nav-links a.active{
+  background:#e4f1f8;border-color:#c8e1ee;color:#176f9f;
+  box-shadow:inset 0 0 0 1px rgba(39,139,185,.06);font-weight:800;
+}
+.nav-tools .tool-button,.menu-toggle,.button,.social-links a,
+.documentation-view-button,.documentation-download-button{
+  opacity:1;filter:none;-webkit-filter:none;
+}
+.nav-tools .tool-button:focus-visible,.menu-toggle:focus-visible,
+.nav-links a:focus-visible,.button:focus-visible,.social-links a:focus-visible{
+  outline:3px solid #56b4dc;outline-offset:3px;
+}
+.social-links a{font-size:1rem}
+.social-links a[aria-label="Facebook"]{color:#1877f2}
+.social-links a[aria-label="Instagram"]{color:#e1306c}
+.social-links a[aria-label="TikTok"]{color:#111}
+.social-links a[aria-label="GitHub"]{color:#24292f}
+.social-links a[aria-label="Facebook"]:hover{background:#1877f2;border-color:#1877f2;color:#fff}
+.social-links a[aria-label="Instagram"]:hover{background:linear-gradient(45deg,#feda75,#d62976,#962fbf);border-color:#d62976;color:#fff}
+.social-links a[aria-label="TikTok"]:hover{background:#111;border-color:#111;color:#fff}
+.social-links a[aria-label="GitHub"]:hover{background:#24292f;border-color:#24292f;color:#fff}
+.site-footer .copyright-note{max-width:340px;text-align:right;line-height:1.6}
+body.dark-mode .nav-bar{background:rgba(12,23,34,.94)}
+body.dark-mode .nav-links a{color:#d1dee8}
+body.dark-mode .nav-links a:hover{background:#1b3549;border-color:#31536b;color:#8bd5f0}
+body.dark-mode .nav-links a.active{background:#1c4058;border-color:#376784;color:#a4e0f5}
+body.dark-mode .nav-tools .tool-button,body.dark-mode .menu-toggle{
+  background:#20384b!important;border:1px solid #456177!important;
+  color:#f2f7fb!important;opacity:1!important;
+}
+body.dark-mode .button-ghost{
+  background:#20384b!important;border:1px solid #456177!important;
+  color:#f2f7fb!important;opacity:1!important;
+}
+body.dark-mode .button-ghost i{color:#83d5f1}
+body.dark-mode .social-links a{background:#1b3042;border-color:#3b5368}
+body.dark-mode .social-links a[aria-label="Facebook"]{color:#6da9ff}
+body.dark-mode .social-links a[aria-label="Instagram"]{color:#ff82b0}
+body.dark-mode .social-links a[aria-label="TikTok"]{color:#f2f7fb}
+body.dark-mode .social-links a[aria-label="GitHub"]{color:#f2f7fb}
+@media(max-width:650px){
+  html{scroll-padding-top:72px}
+  section[id]{scroll-margin-top:72px}
+  .nav-bar{position:sticky;top:0}
+  .nav-links{top:72px}
+  .nav-links a{justify-content:flex-start;width:100%}
+  .site-footer .copyright-note{text-align:left}
+}
