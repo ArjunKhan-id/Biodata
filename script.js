@@ -14,7 +14,7 @@ function clearPrivateData(){
   privateExpiryTimer=null;privateResult.replaceChildren();privateResult.hidden=true;frame.hidden=false;
 }
 function closePrivateModal(){clearPrivateData();modal.classList.remove("is-open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";}
-["open-private-top","open-private-hero"].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener("click",openPrivateModal);});
+["open-private-hero"].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener("click",openPrivateModal);});
 document.getElementById("close-private").addEventListener("click",closePrivateModal);modal.querySelector("[data-close-modal]").addEventListener("click",closePrivateModal);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("is-open"))closePrivateModal();});
 function addPrivateRow(container,label,value){if(value===undefined||value===null||value==="")return;const row=document.createElement("div");row.className="private-row";const heading=document.createElement("div");heading.className="private-label";heading.textContent=label;const content=document.createElement("p");content.className="private-value";content.textContent=String(value);row.append(heading,content);container.appendChild(row);}
@@ -36,3 +36,62 @@ const menuToggle=document.getElementById("menu-toggle"),navLinks=document.queryS
 menuToggle.addEventListener("click",()=>{const open=navLinks.classList.toggle("is-open");menuToggle.setAttribute("aria-expanded",String(open));});
 navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{navLinks.classList.remove("is-open");menuToggle.setAttribute("aria-expanded","false");}));
 document.getElementById("year").textContent=new Date().getFullYear();
+
+/* Theme, language, documentation and background audio */
+const themeToggle=document.getElementById("theme-toggle");
+const savedTheme=localStorage.getItem("portfolio-theme");
+if(savedTheme==="dark")document.body.classList.add("dark-mode");
+function syncThemeIcon(){themeToggle.innerHTML=document.body.classList.contains("dark-mode")?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>';}
+syncThemeIcon();
+themeToggle.addEventListener("click",()=>{document.body.classList.toggle("dark-mode");localStorage.setItem("portfolio-theme",document.body.classList.contains("dark-mode")?"dark":"light");syncThemeIcon();});
+const translations={
+"STUDENT PORTFOLIO · EAST KALIMANTAN, INDONESIA":"PORTOFOLIO PELAJAR · KALIMANTAN TIMUR, INDONESIA",
+"Curious mind.":"Pikiran yang ingin tahu.","Practical ideas.":"Ide yang bermanfaat.",
+"I'm Arjun Khan, a student interested in science, engineering, programming, and research. I enjoy turning questions into experiments and ideas into useful projects.":"Saya Arjun Khan, pelajar yang tertarik pada sains, teknik, pemrograman, dan riset. Saya senang mengubah pertanyaan menjadi eksperimen dan ide menjadi proyek yang berguna.",
+"Explore my work":"Lihat dokumentasi","Full biodata":"Biodata lengkap","Science & research":"Sains & riset","Electronics & code":"Elektronika & pemrograman",
+"Academic interests":"Minat akademik","Question-driven learning":"Belajar berbasis pertanyaan","Hands-on exploration":"Eksplorasi langsung","Learning in progress":"Dalam proses belajar",
+"01 / INTRODUCTION":"01 / PERKENALAN","About me":"Tentang saya","I believe meaningful progress starts with curiosity, consistency, and the willingness to experiment.":"Saya percaya kemajuan bermakna dimulai dari rasa ingin tahu, konsistensi, dan kemauan untuk bereksperimen.",
+"My interests sit at the intersection of science and technology. I like exploring how things work, learning new tools, and developing small projects that connect ideas with real-world applications.":"Minat saya berada di persimpangan sains dan teknologi. Saya suka mempelajari cara kerja sesuatu, mencoba alat baru, dan mengembangkan proyek kecil yang menghubungkan ide dengan penerapan nyata.",
+"I'm especially interested in biomedical engineering, electronics, and scientific research. This portfolio documents selected interests, learning experiences, and projects as they develop.":"Saya terutama tertarik pada teknik biomedis, elektronika, dan penelitian ilmiah. Portofolio ini mendokumentasikan minat, pengalaman belajar, dan proyek yang terus berkembang.",
+"CURRENT DIRECTION":"ARAH MINAT SAAT INI","Biomedical Engineering":"Teknik Biomedis","Exploring the connection between engineering, biology, and technology to understand how innovation can support human health.":"Mengeksplorasi hubungan teknik, biologi, dan teknologi untuk memahami bagaimana inovasi dapat mendukung kesehatan manusia.",
+"Aspiration · Learning journey":"Cita-cita · Proses belajar",
+"02 / WHAT I EXPLORE":"02 / BIDANG YANG DIEKSPLORASI","Interests & skills":"Minat & keterampilan","A mix of academic curiosity, creative work, and hands-on technical exploration.":"Perpaduan rasa ingin tahu akademik, karya kreatif, dan eksplorasi teknis secara langsung.",
+"Science & research":"Sains & penelitian","Biology, chemistry, physics, scientific writing, and experimental methods.":"Biologi, kimia, fisika, penulisan ilmiah, dan metode eksperimen.",
+"Electronics & IoT":"Elektronika & IoT","Microcontrollers, ESP32 experiments, sensors, wireless communication, and prototyping.":"Mikrokontroler, eksperimen ESP32, sensor, komunikasi nirkabel, dan prototipe.",
+"Programming":"Pemrograman","Web development, JavaScript, Python, Node.js, and learning software fundamentals.":"Pengembangan web, JavaScript, Python, Node.js, dan dasar perangkat lunak.",
+"Creative work":"Karya kreatif","Photography, graphic design, visual communication, and documenting ideas.":"Fotografi, desain grafis, komunikasi visual, dan dokumentasi ide.",
+"TOOLS & TOPICS I'VE EXPLORED":"ALAT & TOPIK YANG PERNAH DIEKSPLORASI","Skills are presented as areas of practice, not professional certifications.":"Keterampilan ditampilkan sebagai bidang yang sedang dipelajari, bukan sertifikasi profesional.",
+"03 / SELECTED WORK":"03 / KARYA PILIHAN","Projects & experiments":"Proyek & eksperimen","A selection of things I've been building, testing, or researching. Status labels distinguish active work from completed activities.":"Pilihan proyek yang sedang saya bangun, uji, atau teliti. Label status membedakan pekerjaan aktif dari kegiatan yang telah selesai.",
+"In development":"Dalam pengembangan","Prototype":"Prototipe","Research":"Penelitian","Exploration":"Eksplorasi",
+"A science quiz progressive web app concept with learning activities, user accounts, progress history, and a leaderboard.":"Konsep aplikasi web kuis sains dengan aktivitas belajar, akun pengguna, riwayat progres, dan papan peringkat.",
+"Exploring a direct text and image messaging system between ESP32 devices using LoRa communication.":"Mengeksplorasi sistem pesan teks dan gambar langsung ant perangkat ESP32 menggunakan komunikasi LoRa.",
+"A lightweight photo-sharing concept with a public gallery, private submissions, and a Google Apps Script backend.":"Konsep berbagi foto ringan dengan galeri publik, kiriman privat, dan backend Google Apps Script.",
+"A student research project exploring honey quality indicators, including pH and reducing-sugar testing.":"Proyek penelitian pelajar untuk mengeksplorasi indikator kualitas madu, termasuk pengujian pH dan gula reduksi.",
+"Learning about microcontrollers, device communication, wireless signals, and practical electronics.":"Mempelajari mikrokontroler, komunikasi perangkat, sinyal nirkabel, dan elektronika praktis.",
+"04 / LEARNING PATH":"04 / PERJALANAN BELAJAR","Education & involvement":"Pendidikan & keterlibatan","Education":"Pendidikan","Activities & recognition":"Kegiatan & pencapaian","Senior High School":"Sekolah Menengah Atas","Junior High School":"Sekolah Menengah Pertama","Earlier education":"Pendidikan sebelumnya",
+"Science track · Continuing to build foundations in mathematics and natural sciences.":"Peminatan sains · Terus memperkuat dasar matematika dan ilmu alam.",
+"Explored science and mathematics activities alongside school learning.":"Mengikuti kegiatan sains dan matematika di samping pembelajaran sekolah.",
+"Developed early academic foundations and curiosity.":"Mengembangkan dasar akademik dan rasa ingin tahu.",
+"Participant, Jambore Statistika XV (KES UNMUL), East Kalimantan and North Kalimantan.":"Peserta Jambore Statistika XV (KES UNMUL), Kalimantan Timur dan Kalimantan Utara.",
+"Finalist in a regional mathematics and science competition.":"Finalis kompetisi matematika dan sains tingkat regional.",
+"Participant in a regional student science competition.":"Peserta kompetisi sains pelajar tingkat regional.",
+"Committee member supporting a school anniversary event.":"Anggota panitia yang mendukung acara ulang tahun sekolah.",
+"05 / LOOKING AHEAD":"05 / LANGKAH SELANJUTNYA","What I'm working toward":"Tujuan yang ingin dicapai","My long-term goal is to pursue a field where science and engineering can solve meaningful problems. Biomedical engineering is a key area I want to explore further, while strengthening my foundations in mathematics, biology, physics, coding, and research.":"Tujuan jangka panjang saya adalah menekuni bidang yang memanfaatkan sains dan teknik untuk menyelesaikan masalah bermakna. Teknik biomedis menjadi bidang yang ingin saya eksplorasi lebih jauh, sembari memperkuat dasar matematika, biologi, fisika, pemrograman, dan penelitian.",
+"LET'S CONNECT":"MARI TERHUBUNG","Ideas grow through":"Ide berkembang melalui","collaboration.":"kolaborasi.","Open to learning opportunities, constructive discussions, and student projects.":"Terbuka terhadap kesempatan belajar, diskusi konstruktif, dan proyek pelajar.",
+"Find me on GitHub":"Temukan saya di GitHub","Built as a record of learning, curiosity, and ongoing work.":"Dibuat sebagai catatan proses belajar, rasa ingin tahu, dan karya yang terus berkembang.",
+"DOCUMENTATION":"DOKUMENTASI","Project documentation":"Dokumentasi proyek","The Google Drive documentation link will be added here.":"Tautan dokumentasi Google Drive akan ditambahkan di sini.","Google Drive":"Google Drive"
+};
+const languageToggle=document.getElementById("language-toggle");
+let currentLanguage="en";
+const textNodes=[];
+const walker=document.createTreeWalker(document.querySelector(".page-shell"),NodeFilter.SHOW_TEXT);
+while(walker.nextNode()){const n=walker.currentNode;if(n.nodeValue.trim())textNodes.push({node:n,en:n.nodeValue.trim()});}
+languageToggle.addEventListener("click",()=>{
+ currentLanguage=currentLanguage==="en"?"id":"en";document.documentElement.lang=currentLanguage;languageToggle.textContent=currentLanguage==="en"?"ID":"EN";
+ textNodes.forEach(({node,en})=>{const key=en.replace(/\s+/g," ");if(currentLanguage==="id"&&translations[key])node.nodeValue=node.nodeValue.replace(en,translations[key]);else if(currentLanguage==="en"){const found=Object.entries(translations).find(([,id])=>id===key);if(found)node.nodeValue=node.nodeValue.replace(en,found[0]);}});
+});
+const audio=document.getElementById("background-audio"),audioToggle=document.getElementById("audio-toggle");
+audioToggle.addEventListener("click",async()=>{if(audio.paused){try{await audio.play();audioToggle.innerHTML='<i class="fa-solid fa-volume-high"></i>';audioToggle.setAttribute("aria-label","Pause background music");}catch(e){audioToggle.innerHTML='<i class="fa-solid fa-volume-xmark"></i>';}}else{audio.pause();audioToggle.innerHTML='<i class="fa-solid fa-volume-xmark"></i>';audioToggle.setAttribute("aria-label","Play background music");}});
+const DOCUMENTATION_URL="";
+const docLink=document.getElementById("documentation-drive"),heroDoc=document.getElementById("documentation-link");
+if(DOCUMENTATION_URL){docLink.href=DOCUMENTATION_URL;docLink.target="_blank";docLink.rel="noopener noreferrer";heroDoc.href=DOCUMENTATION_URL;heroDoc.target="_blank";heroDoc.rel="noopener noreferrer";}
