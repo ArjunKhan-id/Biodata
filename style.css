@@ -3,3 +3,30 @@
 @media(max-width:900px){.page-shell{padding:0 24px}.hero{gap:20px}.interest-grid{grid-template-columns:repeat(2,1fr)}.project-grid{grid-template-columns:repeat(2,1fr)}.nav-links{gap:17px}.quick-facts{padding:24px}.about-grid{gap:25px}}
 @media(max-width:650px){.page-shell{padding:0 18px}.nav-bar{height:72px}.nav-links{display:none;position:absolute;top:70px;left:18px;right:18px;z-index:5;background:white;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);flex-direction:column;gap:12px}.nav-links.is-open{display:flex}.nav-access{margin-left:auto;padding:9px 11px;font-size:.72rem}.menu-toggle{display:block;padding:9px 12px}.hero{grid-template-columns:1fr;padding:55px 0 35px;gap:15px}.hero h1{font-size:3.2rem}.hero-visual{min-height:365px}.portrait-frame{height:350px}.profile-img{width:240px;height:280px}.orbit-one{width:320px;height:230px}.orbit-two{width:280px;height:320px}.note-top{right:3px}.note-bottom{left:0}.quick-facts{grid-template-columns:1fr 1fr;gap:20px;padding:22px}.quick-facts div:nth-child(3){border:0;padding-left:0}.section-block{padding-top:75px}.about-grid,.journey-grid,.skills-panel{grid-template-columns:1fr}.interest-grid,.project-grid{grid-template-columns:1fr}.interest-card{min-height:auto}.project-card{min-height:230px}.goals-section{grid-template-columns:1fr;padding:25px;margin-top:65px}.contact-section{margin:65px 0 40px;padding:26px;align-items:flex-start;flex-direction:column}.contact-section h2{font-size:1.8rem}.site-footer{align-items:flex-start;flex-direction:column;gap:10px}.modal-card{padding:27px 20px}.hero-meta{gap:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Interactive controls and responsive refinements */
+html{scroll-padding-top:112px}
+section[id]{scroll-margin-top:112px}
+.nav-tools{display:flex;align-items:center;gap:9px}
+.tool-button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--white);color:var(--navy);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.tool-button:hover{transform:translateY(-2px);border-color:var(--blue);color:var(--blue)}
+.audio-control{position:fixed;right:22px;bottom:22px;z-index:15}
+.audio-button{width:48px;height:48px;box-shadow:var(--shadow);background:var(--navy);color:#fff;border-color:transparent}
+.documentation-section{margin:75px 0 55px;padding:36px;background:linear-gradient(135deg,#eaf4f8,#f5f8fb);border:1px solid var(--line);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;gap:25px}
+.documentation-section h2{font:800 2rem 'Manrope',sans-serif;color:var(--navy);margin:8px 0}
+.documentation-section p:last-child{color:var(--muted);font-size:.9rem}
+.social-links{display:flex;align-items:center;gap:10px}
+.social-links a{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--navy);background:var(--white);transition:.2s}
+.social-links a:hover{background:var(--navy);color:white;transform:translateY(-3px)}
+body.dark-mode{--ink:#e5edf4;--muted:#a6b5c2;--line:#263b4d;--paper:#0c1722;--white:#142433;--navy:#dceaf5;--navy-2:#19374f;--shadow:0 18px 50px rgba(0,0,0,.25)}
+body.dark-mode .nav-bar{border-color:var(--line)}
+body.dark-mode .nav-links{color:#b5c4d0}
+body.dark-mode .nav-links.is-open,body.dark-mode .nav-tools .tool-button,body.dark-mode .interest-card,body.dark-mode .project-card,body.dark-mode .contact-section,body.dark-mode .modal-card,body.dark-mode .portrait-tag,body.dark-mode .visual-note,body.dark-mode .site-footer .social-links a{background:#142433;color:#e5edf4;border-color:#263b4d}
+body.dark-mode .hero h1,body.dark-mode .section-heading h2,body.dark-mode .contact-section h2,body.dark-mode .about-copy .large-copy,body.dark-mode .interest-card h3,body.dark-mode .project-card h3,body.dark-mode .subheading,body.dark-mode .timeline-item h4,body.dark-mode .goals-section h2,body.dark-mode .documentation-section h2{color:#e5edf4}
+body.dark-mode .button-ghost,body.dark-mode .skills-panel,body.dark-mode .goals-section,body.dark-mode .documentation-section{background:#142433;border-color:#263b4d;color:#e5edf4}
+body.dark-mode .skill-list span,body.dark-mode .project-tags span{background:#1b3042;color:#c7d5df;border-color:#31495d}
+body.dark-mode .quick-facts{background:#07111a}
+body.dark-mode .nav-links.is-open{background:#142433}
+body.dark-mode .modal-close{background:#24394b;color:#e5edf4}
+body.dark-mode .private-result .private-value{color:#e5edf4}
+@media(max-width:650px){.nav-tools{margin-left:auto}.documentation-section{padding:25px;align-items:flex-start;flex-direction:column}.audio-control{right:16px;bottom:16px}.nav-bar{gap:10px}}
