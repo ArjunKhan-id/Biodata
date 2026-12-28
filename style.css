@@ -179,3 +179,44 @@ body.dark-mode .sky-sun,body.dark-mode .sky-cloud{opacity:0;transform:translateY
 @keyframes sun-breathe{0%,100%{filter:brightness(1);box-shadow:0 0 35px 12px #ffe6a866,0 0 95px 35px #ffe6a844}50%{filter:brightness(1.08);box-shadow:0 0 45px 18px #ffe6a877,0 0 110px 42px #ffe6a855}}
 @keyframes star-twinkle{from{filter:brightness(.65);opacity:.65}to{filter:brightness(1.4);opacity:1}}
 @media(prefers-reduced-motion:reduce){.sky-scene,.sky-scene *,body.dark-mode .sky-scene{animation:none!important;transition:none!important}}
+
+
+/* Dark-mode contrast fix for interactive buttons */
+body.dark-mode .button-primary,
+body.dark-mode .documentation-download-button,
+body.dark-mode .audio-button,
+body.dark-mode .nav-access {
+  background:#245f83!important;
+  border:1px solid #397fa5!important;
+  color:#ffffff!important;
+  opacity:1!important;
+  filter:none!important;
+}
+body.dark-mode .button-primary:hover,
+body.dark-mode .documentation-download-button:hover,
+body.dark-mode .audio-button:hover,
+body.dark-mode .nav-access:hover {
+  background:#307da7!important;
+  border-color:#62b4d8!important;
+  color:#ffffff!important;
+}
+body.dark-mode .documentation-view-button,
+body.dark-mode .private-tab {
+  background:#1b3042!important;
+  border-color:#3b566c!important;
+  color:#e5edf4!important;
+  opacity:1!important;
+}
+body.dark-mode .private-tab.is-active {
+  background:#245f83!important;
+  border-color:#397fa5!important;
+  color:#ffffff!important;
+}
+body.dark-mode .documentation-toolbar select,
+body.dark-mode .documentation-search input {
+  color:#e5edf4!important;
+}
+body.dark-mode button:disabled,
+body.dark-mode .button:disabled {
+  opacity:.65!important;
+}
