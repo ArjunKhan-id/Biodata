@@ -1,6 +1,6 @@
 /**
  * Private biodata backend. Store secrets only in Apps Script Script Properties:
- * ACCESS_PASSWORD and PRIVATE_BIODATA_JSON. Never commit either value to GitHub.
+ * ACCESS_PASSWORD, PRIVATE_PROFILE_FILE_ID and PRIVATE_CV_FILE_ID. Never commit secrets to GitHub.
  * Deploy as Web App: Execute as Me; access: Anyone.
  */
 const SESSION_TTL_SECONDS=20*60,MAX_ATTEMPTS=5,LOCKOUT_SECONDS=10*60;
@@ -47,11 +47,25 @@ function verifyPassword(password,clientId){
   if(!constantTimeEquals_(password,stored)){cache.put(key,String(attempts+1),LOCKOUT_SECONDS);return{ok:false,message:"Password is incorrect. Please try again."};}
   cache.remove(key);const token=Utilities.getUuid()+Utilities.getUuid();cache.put("session:"+token,"valid",SESSION_TTL_SECONDS);return{ok:true,token:token,expiresIn:SESSION_TTL_SECONDS};
 }
-function getPrivateData(token){
+function validateSession_(token){
   if(typeof token!=="string"||!/^[a-f0-9-]{60,80}$/i.test(token))throw new Error("Session is invalid. Please authenticate again.");
-  const cache=CacheService.getScriptCache();if(cache.get("session:"+token)!=="valid")throw new Error("Your session has expired. Please authenticate again.");
-  const raw=PropertiesService.getScriptProperties().getProperty("PRIVATE_BIODATA_JSON");if(!raw)return{sections:[]};
-  let data;try{data=JSON.parse(raw);}catch(e){throw new Error("Private biodata configuration is not valid JSON.");}
-  if(!data||!Array.isArray(data.sections))throw new Error("Private biodata must contain a sections array.");return data;
+  if(CacheService.getScriptCache().get("session:"+token)!=="valid")throw new Error("Your session has expired. Please authenticate again.");
+}
+function getPrivateData(token){
+  validateSession_(token);
+  const id=PropertiesService.getScriptProperties().getProperty("PRIVATE_PROFILE_FILE_ID");
+  if(!id)return{sections:[]};
+  let data;try{data=JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString("UTF-8"));}catch(e){throw new Error("The academic profile file could not be read. Check PRIVATE_PROFILE_FILE_ID and its JSON format.");}
+  if(!data||!Array.isArray(data.sections))throw new Error("The academic profile JSON must contain a sections array.");
+  return data;
+}
+function getPrivateCv(token){
+  validateSession_(token);
+  const id=PropertiesService.getScriptProperties().getProperty("PRIVATE_CV_FILE_ID");
+  if(!id)return{ok:false,message:"CV PDF has not been configured in Google Drive."};
+  const file=DriveApp.getFileById(id),blob=file.getBlob(),bytes=blob.getBytes();
+  if(bytes.length>8*1024*1024)return{ok:false,message:"CV PDF is larger than 8 MB. Please upload a compressed PDF."};
+  if(blob.getContentType()!=="application/pdf")return{ok:false,message:"The configured CV file must be a PDF."};
+  return{ok:true,name:file.getName(),mimeType:"application/pdf",base64:Utilities.base64Encode(bytes)};
 }
 function constantTimeEquals_(a,b){const x=Utilities.newBlob(a).getBytes(),y=Utilities.newBlob(b).getBytes();let diff=x.length^y.length;const n=Math.max(x.length,y.length);for(let i=0;i<n;i++)diff|=(x[i%(x.length||1)]||0)^(y[i%(y.length||1)]||0);return diff===0;}
