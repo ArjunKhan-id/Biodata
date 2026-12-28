@@ -87,7 +87,8 @@ if("IntersectionObserver" in window&&observedSections.length){
   observedSections.forEach(section=>navObserver.observe(section));
 }
 
-document.getElementById("year").textContent=new Date().getFullYear();
+const yearElement=document.getElementById("year");
+if(yearElement)yearElement.textContent=new Date().getFullYear();
 
 /* Theme, language, documentation and background audio */
 const themeToggle=document.getElementById("theme-toggle");
