@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><base target="_top"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;padding:12px;font:14px Arial,sans-serif;color:#1b2b3a;background:#fff}form{display:grid;gap:11px}label{font-weight:700;font-size:12px;color:#52677a}input{width:100%;padding:13px 14px;border:1px solid #d8e3eb;border-radius:10px;font:inherit;outline:none}input:focus{border-color:#3498db;box-shadow:0 0 0 3px #3498db20}button{border:0;border-radius:10px;padding:13px;background:#10243a;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.message{min-height:20px;margin:0;color:#b33d35;font-size:12px}.hint{color:#81909d;font-size:11px;line-height:1.5;margin:2px 0 0}</style></head><body>
+<form id="login-form"><label for="password">SHARED PASSWORD</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required maxlength="200"><button id="submit-button" type="submit">Unlock private biodata</button><p class="message" id="message" role="status" aria-live="polite"></p><p class="hint">Access expires after 20 minutes. Do not share the password publicly.</p></form>
+<script>
+const form=document.getElementById("login-form"),input=document.getElementById("password"),button=document.getElementById("submit-button"),message=document.getElementById("message");
+const clientId=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("");
+form.addEventListener("submit",event=>{event.preventDefault();const password=input.value;if(!password)return;button.disabled=true;message.style.color="#718292";message.textContent="Checking password…";
+google.script.run.withSuccessHandler(result=>{if(!result||!result.ok){message.style.color="#b33d35";message.textContent=result&&result.message?result.message:"Unable to authenticate.";button.disabled=false;return;}
+message.style.color="#26845c";message.textContent="Password accepted. Loading biodata…";
+google.script.run.withSuccessHandler(data=>{input.value="";button.disabled=false;message.textContent="";window.top.postMessage({type:"BIODATA_AUTH_SUCCESS",payload:data},"*");}).withFailureHandler(error=>{message.style.color="#b33d35";message.textContent=error&&error.message?error.message:"Could not load private biodata.";button.disabled=false;}).getPrivateData(result.token);
+}).withFailureHandler(error=>{message.style.color="#b33d35";message.textContent=error&&error.message?error.message:"Authentication service unavailable.";button.disabled=false;}).verifyPassword(password,clientId);
+});
+</script></body></html>
