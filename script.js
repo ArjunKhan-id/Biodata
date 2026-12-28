@@ -2,7 +2,7 @@
 const PRIVATE_ACCESS_CONFIG = { appsScriptUrl: "https://script.google.com/macros/s/AKfycbzqVJHMe7WUfaO2bEAwMbZkSaMqmxzu8XZP5nOQ2aZag17Dg-5-r657zS1Lo6XuFOIvbQ/exec" };
 const modal=document.getElementById("private-modal"),frame=document.getElementById("login-frame"),setupNotice=document.getElementById("setup-notice"),privateResult=document.getElementById("private-result");
 const isConfigured=/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(PRIVATE_ACCESS_CONFIG.appsScriptUrl);
-let privateExpiryTimer=null;
+let privateExpiryTimer=null,privateCvObjectUrl=null;
 function openPrivateModal(){
   modal.classList.add("is-open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   privateResult.hidden=true;privateResult.replaceChildren();
@@ -11,20 +11,48 @@ function openPrivateModal(){
 }
 function clearPrivateData(){
   if(privateExpiryTimer)clearTimeout(privateExpiryTimer);
-  privateExpiryTimer=null;privateResult.replaceChildren();privateResult.hidden=true;frame.hidden=false;
+  privateExpiryTimer=null;if(privateCvObjectUrl){URL.revokeObjectURL(privateCvObjectUrl);privateCvObjectUrl=null;}privateResult.replaceChildren();privateResult.hidden=true;frame.hidden=false;
 }
 function closePrivateModal(){clearPrivateData();modal.classList.remove("is-open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";}
 ["open-private-hero"].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener("click",openPrivateModal);});
 document.getElementById("close-private").addEventListener("click",closePrivateModal);modal.querySelector("[data-close-modal]").addEventListener("click",closePrivateModal);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("is-open"))closePrivateModal();});
 function addPrivateRow(container,label,value){if(value===undefined||value===null||value==="")return;const row=document.createElement("div");row.className="private-row";const heading=document.createElement("div");heading.className="private-label";heading.textContent=label;const content=document.createElement("p");content.className="private-value";content.textContent=String(value);row.append(heading,content);container.appendChild(row);}
-function renderPrivateData(data){
+function renderPrivateData(payload){
   frame.hidden=true;privateResult.hidden=false;privateResult.replaceChildren();
-  const intro=document.createElement("p");intro.textContent="Authenticated private information";privateResult.appendChild(intro);
-  const sections=data&&Array.isArray(data.sections)?data.sections:[];
-  sections.forEach(section=>{const h=document.createElement("h3");h.textContent=section.title||"Personal information";privateResult.appendChild(h);if(section.fields&&typeof section.fields==="object")Object.entries(section.fields).forEach(([label,value])=>addPrivateRow(privateResult,label,value));});
-  if(!sections.length){const p=document.createElement("p");p.textContent="Password accepted, but private biodata has not yet been configured in Google Apps Script.";privateResult.appendChild(p);}
-  const close=document.createElement("button");close.type="button";close.className="button button-primary";close.style.marginTop="18px";close.textContent="Close private biodata";close.addEventListener("click",closePrivateModal);privateResult.appendChild(close);
+  const profile=payload&&payload.profile?payload.profile:payload;
+  const cv=payload&&payload.cv?payload.cv:null;
+  const tabs=document.createElement("div");tabs.className="private-tabs";tabs.setAttribute("role","tablist");
+  const academicTab=document.createElement("button");academicTab.type="button";academicTab.className="private-tab is-active";academicTab.textContent="Akademisi";academicTab.setAttribute("role","tab");academicTab.setAttribute("aria-selected","true");
+  const cvTab=document.createElement("button");cvTab.type="button";cvTab.className="private-tab";cvTab.textContent="File CV";cvTab.setAttribute("role","tab");cvTab.setAttribute("aria-selected","false");
+  const academicPanel=document.createElement("section");academicPanel.className="private-panel";
+  const cvPanel=document.createElement("section");cvPanel.className="private-panel";cvPanel.hidden=true;
+  const intro=document.createElement("p");intro.className="private-intro";intro.textContent="Academic profile";academicPanel.appendChild(intro);
+  const sections=profile&&Array.isArray(profile.sections)?profile.sections:[];
+  sections.forEach(section=>{
+    const card=document.createElement("div");card.className="private-section";
+    const h=document.createElement("h3");h.textContent=section.title||"Academic information";card.appendChild(h);
+    if(section.fields&&typeof section.fields==="object")Object.entries(section.fields).forEach(([label,value])=>addPrivateRow(card,label,value));
+    academicPanel.appendChild(card);
+  });
+  if(!sections.length){const p=document.createElement("p");p.textContent="Academic profile has not been configured in Google Drive yet.";academicPanel.appendChild(p);}
+  const cvHeading=document.createElement("h3");cvHeading.textContent="Curriculum Vitae";cvPanel.appendChild(cvHeading);
+  if(cv&&cv.base64&&cv.mimeType==="application/pdf"){
+    const binary=atob(cv.base64),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    const blob=new Blob([bytes],{type:"application/pdf"});const url=URL.createObjectURL(blob);privateCvObjectUrl=url;
+    const viewer=document.createElement("iframe");viewer.className="private-cv-viewer";viewer.src=url+"#toolbar=1&navpanes=0";viewer.title="CV PDF preview";cvPanel.appendChild(viewer);
+    const actions=document.createElement("div");actions.className="private-cv-actions";
+    const download=document.createElement("a");download.className="button button-primary";download.href=url;download.download=cv.name||"CV.pdf";download.textContent="Download CV";
+    actions.appendChild(download);cvPanel.appendChild(actions);
+  }else{const p=document.createElement("p");p.textContent=(cv&&cv.message)||"CV PDF has not been configured in Google Drive.";cvPanel.appendChild(p);}
+  function activate(which){
+    const showAcademic=which==="academic";academicPanel.hidden=!showAcademic;cvPanel.hidden=showAcademic;
+    academicTab.classList.toggle("is-active",showAcademic);cvTab.classList.toggle("is-active",!showAcademic);
+    academicTab.setAttribute("aria-selected",String(showAcademic));cvTab.setAttribute("aria-selected",String(!showAcademic));
+  }
+  academicTab.addEventListener("click",()=>activate("academic"));cvTab.addEventListener("click",()=>activate("cv"));
+  tabs.append(academicTab,cvTab);privateResult.append(tabs,academicPanel,cvPanel);
+  const close=document.createElement("button");close.type="button";close.className="button button-ghost private-close-button";close.textContent="Close";close.addEventListener("click",closePrivateModal);privateResult.appendChild(close);
   privateExpiryTimer=setTimeout(()=>{clearPrivateData();const notice=document.createElement("p");notice.textContent="Your private session expired. Enter the password again to continue.";privateResult.appendChild(notice);privateResult.hidden=false;},20*60*1000);
 }
 window.addEventListener("message",event=>{
