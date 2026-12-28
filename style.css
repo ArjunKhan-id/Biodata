@@ -67,3 +67,24 @@ body.dark-mode .private-result .private-value{color:#e5edf4}
 body.dark-mode .documentation-search,body.dark-mode .documentation-toolbar select,body.dark-mode .documentation-view-button{background:#142433;color:#e5edf4;border-color:#263b4d}
 @media(max-width:900px){.documentation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.documentation-toolbar{flex-direction:column}.documentation-toolbar select{min-height:45px}.documentation-grid{grid-template-columns:1fr}.documentation-preview{height:210px}.documentation-viewer{padding:8px}.documentation-viewer-panel{height:94vh}}
+
+
+/* Private academic profile and authenticated CV viewer */
+.modal-card{width:min(100%,900px)}
+.private-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;margin:4px 0 18px}
+.private-tab{border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:var(--white);color:var(--muted);font:700 .8rem 'DM Sans',sans-serif;cursor:pointer}
+.private-tab.is-active{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+.private-panel[hidden]{display:none}
+.private-section{padding:15px 17px;margin:12px 0;background:var(--paper);border:1px solid var(--line);border-radius:13px}
+.private-section h3,.private-panel>h3{font:700 1rem 'Manrope',sans-serif;color:var(--navy);margin:0 0 8px}
+.private-intro{margin:0 0 12px;color:var(--muted)}
+.private-section .private-row{display:grid;grid-template-columns:minmax(130px,.7fr) 1.3fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.private-section .private-row:last-child{border-bottom:0}
+.private-section .private-label{font-size:.68rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.private-section .private-value{margin:0;color:var(--ink);font-size:.86rem;white-space:pre-wrap}
+.private-cv-viewer{width:100%;height:min(65vh,680px);border:1px solid var(--line);border-radius:10px;background:#fff}
+.private-cv-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.private-cv-actions .button{display:inline-flex;align-items:center;text-decoration:none}
+.private-close-button{margin-top:16px}
+body.dark-mode .private-section{background:#102131;border-color:#263b4d}
+@media(max-width:560px){.modal-card{padding:25px 16px}.private-section .private-row{grid-template-columns:1fr;gap:4px}.private-cv-viewer{height:58vh}.private-tabs{position:sticky;top:0;background:var(--white);z-index:2}}
