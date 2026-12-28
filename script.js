@@ -79,7 +79,7 @@ const translations={
 "05 / LOOKING AHEAD":"05 / LANGKAH SELANJUTNYA","What I'm working toward":"Tujuan yang ingin dicapai","My long-term goal is to pursue a field where science and engineering can solve meaningful problems. Biomedical engineering is a key area I want to explore further, while strengthening my foundations in mathematics, biology, physics, coding, and research.":"Tujuan jangka panjang saya adalah menekuni bidang yang memanfaatkan sains dan teknik untuk menyelesaikan masalah bermakna. Teknik biomedis menjadi bidang yang ingin saya eksplorasi lebih jauh, sembari memperkuat dasar matematika, biologi, fisika, pemrograman, dan penelitian.",
 "LET'S CONNECT":"MARI TERHUBUNG","Ideas grow through":"Ide berkembang melalui","collaboration.":"kolaborasi.","Open to learning opportunities, constructive discussions, and student projects.":"Terbuka terhadap kesempatan belajar, diskusi konstruktif, dan proyek pelajar.",
 "Find me on GitHub":"Temukan saya di GitHub","Built as a record of learning, curiosity, and ongoing work.":"Dibuat sebagai catatan proses belajar, rasa ingin tahu, dan karya yang terus berkembang.",
-"DOCUMENTATION":"DOKUMENTASI","Project documentation":"Dokumentasi proyek","The Google Drive documentation link will be added here.":"Tautan dokumentasi Google Drive akan ditambahkan di sini.","Google Drive":"Google Drive"
+"DOCUMENTATION":"DOKUMENTASI","DOCUMENTATION LIBRARY":"PUSTAKA DOKUMENTASI","Project documentation":"Dokumentasi proyek","Browse photos and PDF documents directly on this website.":"Jelajahi foto dan dokumen PDF langsung di situs ini.","All files":"Semua berkas","Photos":"Foto","PDF documents":"Dokumen PDF","Search documentation...":"Cari dokumentasi...","The Google Drive documentation link will be added here.":"Tautan dokumentasi Google Drive akan ditambahkan di sini.","Google Drive":"Google Drive"
 };
 const languageToggle=document.getElementById("language-toggle");
 let currentLanguage="en";
@@ -89,6 +89,7 @@ while(walker.nextNode()){const n=walker.currentNode;if(n.nodeValue.trim())textNo
 languageToggle.addEventListener("click",()=>{
  currentLanguage=currentLanguage==="en"?"id":"en";document.documentElement.lang=currentLanguage;languageToggle.textContent=currentLanguage==="en"?"ID":"EN";
  textNodes.forEach(({node,en})=>{const current=node.nodeValue;const key=current.trim().replace(/\s+/g," ");let replacement=null;if(currentLanguage==="id")replacement=translations[en.replace(/\s+/g," ")];else replacement=Object.entries(translations).find(([,id])=>id===key)?.[0];if(replacement)node.nodeValue=current.replace(current.trim(),replacement);});
+ updateDocumentationLanguage();
 });
 const audio=document.getElementById("background-audio"),audioToggle=document.getElementById("audio-toggle");
 audioToggle.addEventListener("click",async()=>{if(audio.paused){try{await audio.play();audioToggle.innerHTML='<i class="fa-solid fa-volume-high"></i>';audioToggle.setAttribute("aria-label","Pause background music");}catch(e){audioToggle.innerHTML='<i class="fa-solid fa-volume-xmark"></i>';}}else{audio.pause();audioToggle.innerHTML='<i class="fa-solid fa-volume-xmark"></i>';audioToggle.setAttribute("aria-label","Play background music");}});
@@ -113,7 +114,16 @@ function loadDocumentation(){
   script.src=DOCS_API_URL+"?action=list&callback="+encodeURIComponent(callbackName)+"&_="+Date.now();
   document.head.appendChild(script);
 }
+function updateDocumentationLanguage(){
+  const id=currentLanguage==="id";
+  docsSearch.placeholder=id?"Cari dokumentasi...":"Search documentation...";
+  docsFilter.options[0].text=id?"Semua berkas":"All files";
+  docsFilter.options[1].text=id?"Foto":"Photos";
+  docsFilter.options[2].text=id?"Dokumen PDF":"PDF documents";
+  if(documentationFiles.length)renderDocumentation();
+}
 function renderDocumentation(){
+  const id=currentLanguage==="id";
   const query=docsSearch.value.trim().toLowerCase(),filter=docsFilter.value;
   const filtered=documentationFiles.filter(file=>{
     const matchesType=filter==="all"||(filter==="image"&&file.kind==="image")||(filter==="pdf"&&file.kind==="pdf");
@@ -121,7 +131,7 @@ function renderDocumentation(){
     return matchesType&&haystack.includes(query);
   });
   docsGrid.replaceChildren();
-  docsStatus.textContent=filtered.length?filtered.length+" file(s) found.":"No matching documentation found.";
+  docsStatus.textContent=filtered.length?(id?filtered.length+" berkas ditemukan.":filtered.length+" file(s) found."):(id?"Tidak ada dokumentasi yang cocok.":"No matching documentation found.");
   filtered.forEach(file=>{
     const card=document.createElement("article");card.className="documentation-card";
     const preview=document.createElement("button");preview.type="button";preview.className="documentation-preview";preview.setAttribute("aria-label","Preview "+file.name);
@@ -129,12 +139,12 @@ function renderDocumentation(){
     else{const icon=document.createElement("span");icon.className="documentation-pdf-icon";icon.innerHTML='<i class="fa-solid fa-file-pdf"></i>';preview.appendChild(icon);}
     preview.addEventListener("click",()=>openDocumentationPreview(file));
     const body=document.createElement("div");body.className="documentation-card-body";
-    const category=document.createElement("span");category.className="documentation-category";category.textContent=file.kind==="pdf"?"PDF DOCUMENT":"PHOTO";
+    const category=document.createElement("span");category.className="documentation-category";category.textContent=file.kind==="pdf"?(id?"DOKUMEN PDF":"PDF DOCUMENT"):(id?"FOTO":"PHOTO");
     const title=document.createElement("h3");title.textContent=file.name;
-    const description=document.createElement("p");description.textContent=file.description||"No description provided.";
+    const description=document.createElement("p");description.textContent=file.description||(id?"Tidak ada deskripsi.":"No description provided.");
     const actions=document.createElement("div");actions.className="documentation-actions";
-    const view=document.createElement("button");view.type="button";view.className="documentation-view-button";view.textContent="Preview";view.addEventListener("click",()=>openDocumentationPreview(file));
-    const download=document.createElement("a");download.className="documentation-download-button";download.href=file.downloadUrl;download.target="_blank";download.rel="noopener noreferrer";download.innerHTML='Download <i class="fa-solid fa-download"></i>';
+    const view=document.createElement("button");view.type="button";view.className="documentation-view-button";view.textContent=id?"Pratinjau":"Preview";view.addEventListener("click",()=>openDocumentationPreview(file));
+    const download=document.createElement("a");download.className="documentation-download-button";download.href=file.downloadUrl;download.target="_blank";download.rel="noopener noreferrer";download.innerHTML=(id?'Unduh ':'Download ')+'<i class="fa-solid fa-download"></i>';
     actions.append(view,download);body.append(category,title,description,actions);card.append(preview,body);docsGrid.appendChild(card);
   });
 }
