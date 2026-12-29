@@ -214,7 +214,7 @@ function renderDocumentation(){
 }
 function openDocumentationPreview(file){
   docsViewerTitle.textContent=file.name;docsViewerContent.replaceChildren();
-  if(file.kind==="image"){const img=document.createElement("img");img.src=file.previewUrl;img.alt=file.name;docsViewerContent.appendChild(img);}
+  if(file.kind==="image"){const img=document.createElement("img");img.src=file.thumbnailUrl||file.previewUrl;img.alt=file.name;img.loading="eager";img.onerror=()=>{const notice=document.createElement("p");notice.className="documentation-preview-error";notice.textContent=currentLanguage==="id"?"Gambar tidak dapat dimuat. Gunakan tombol Unduh pada kartu dokumentasi.":"Image could not be loaded. Use the Download button on the documentation card.";docsViewerContent.replaceChildren(notice);};docsViewerContent.appendChild(img);}
   else{const frame=document.createElement("iframe");frame.src=file.previewUrl;frame.title="PDF preview: "+file.name;frame.loading="lazy";docsViewerContent.appendChild(frame);}
   docsViewer.classList.add("is-open");docsViewer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
 }
