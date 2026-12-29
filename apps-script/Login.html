@@ -12,7 +12,6 @@ google.script.run.withSuccessHandler(data=>{google.script.run.withSuccessHandler
 }).withFailureHandler(error=>{message.style.color="#b33d35";message.textContent=error&&error.message?error.message:"Authentication service unavailable.";button.disabled=false;}).verifyPassword(password,clientId);
 });
 let activeSessionToken=null;
-const originalVerify=google.script.run;
 window.addEventListener("message",event=>{
  const data=event.data;
  if(!data||data.type!=="BIODATA_GET_PRIVATE_FILE"||!activeSessionToken||typeof data.requestId!=="string")return;
