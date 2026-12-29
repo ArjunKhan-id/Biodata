@@ -28,6 +28,9 @@ html,body{min-height:100%;background:var(--paper)}
 .private-page-content .private-cv-actions a{display:inline-flex;align-items:center}
 .private-page-content .privacy-note{text-align:center;margin:22px auto 0;color:var(--muted);font-size:.72rem}
 .private-page-content .private-intro{margin:0 0 14px;color:var(--muted)}
+.private-page-content .private-doc-preview{display:grid;gap:12px;margin-top:14px}
+.private-page-content .private-doc-preview iframe{width:100%;height:min(70vh,760px);border:1px solid var(--line);border-radius:12px;background:var(--white)}
+.private-page-content .private-doc-image{display:block;max-width:100%;max-height:70vh;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:var(--white)}
 @media(max-width:600px){.private-page{padding:20px 16px 42px}.private-page-header{align-items:flex-start}.private-page-content .private-section{padding:15px}.private-page-content .private-cv-viewer{height:62vh}.private-page-content .private-tabs{top:0}}
 </style>
 </head>
