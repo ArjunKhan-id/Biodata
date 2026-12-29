@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>Private Biodata — Arjun Khan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{min-height:100%;background:var(--paper)}
+.private-page{min-height:100vh;min-height:100dvh;padding:34px clamp(18px,5vw,72px) 60px}
+.private-page-header{max-width:1120px;margin:0 auto 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);padding:8px 0 22px}
+.private-page-heading{max-width:1120px;margin:0 auto 26px}
+.private-page-heading h1{font:800 clamp(1.9rem,4vw,2.7rem)/1.15 'Manrope',sans-serif;color:var(--navy);margin:8px 0}
+.private-page-heading p:last-child{color:var(--muted);font-size:.9rem}
+.private-page-content{max-width:1120px;margin:0 auto}
+.private-page-content .login-frame{display:block;width:min(100%,760px);height:285px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+.private-page-content .setup-notice{max-width:760px;margin:0 auto}
+.private-page-content .private-result{width:100%;padding:8px 0 28px;border:0}
+.private-page-content .private-tabs{position:sticky;top:0;z-index:3;padding:12px 0;background:var(--paper)}
+.private-page-content .private-section{padding:20px 22px}
+.private-page-content .private-cv-viewer{width:100%;height:min(75vh,850px)}
+.private-page-content .private-cv-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.private-page-content .private-cv-actions a{display:inline-flex;align-items:center}
+.private-page-content .privacy-note{text-align:center;margin:22px auto 0;color:var(--muted);font-size:.72rem}
+.private-page-content .private-intro{margin:0 0 14px;color:var(--muted)}
+@media(max-width:600px){.private-page{padding:20px 16px 42px}.private-page-header{align-items:flex-start}.private-page-content .private-section{padding:15px}.private-page-content .private-cv-viewer{height:62vh}.private-page-content .private-tabs{top:0}}
+</style>
+</head>
+<body>
+<div class="sky-scene" id="sky-scene" data-theme="day" aria-hidden="true"><div class="sky-stars"></div><div class="sky-sun"></div><div class="sky-moon"><span></span></div><div class="sky-cloud cloud-one"></div><div class="sky-cloud cloud-two"></div><div class="sky-cloud cloud-three"></div></div>
+<main class="private-page">
+<header class="private-page-header">
+<a class="brand" href="index.html"><span class="brand-mark">A</span><span>ARJUN<span class="brand-muted">KHAN</span></span></a>
+<a class="button button-ghost" href="index.html"><i class="fa-solid fa-arrow-left"></i> Back to portfolio</a>
+</header>
+<section class="private-page-heading">
+<p class="eyebrow"><i class="fa-solid fa-shield-halved"></i> RESTRICTED INFORMATION</p>
+<h1>Full biodata</h1>
+<p>Masuk menggunakan kata sandi untuk melihat informasi akademik dan dokumen CV.</p>
+</section>
+<section class="private-page-content" aria-live="polite">
+<div class="setup-notice" id="setup-notice" hidden>Private access has not been configured. Please check the Google Apps Script deployment URL.</div>
+<iframe id="login-frame" title="Private biodata password form" class="login-frame" loading="lazy" referrerpolicy="no-referrer"></iframe>
+<div id="private-result" class="private-result" hidden></div>
+<p class="privacy-note"><i class="fa-solid fa-lock"></i> Data pribadi hanya diminta dari Google Apps Script setelah autentikasi berhasil.</p>
+</section>
+</main>
+<script src="biodata.js"></script>
+</body>
+</html>
