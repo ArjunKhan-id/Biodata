@@ -1,37 +1,42 @@
 # Arjun Khan — Hybrid Portfolio
 
-GitHub Pages portfolio with public academic/technology content and a separate password-protected biodata area powered by Google Apps Script.
+GitHub Pages portfolio with public project documentation and a password-protected private biodata area powered by Google Apps Script and Google Drive.
 
-## Files
-- `index.html`, `style.css`, `script.js`: public portfolio.
-- `IMG-20251129-WA0014.jpg`: public profile image.
-- `apps-script/Code.gs`, `apps-script/Login.html`: copy these into a Google Apps Script project.
+## Repository files
+- `index.html`, `style.css`, `script.js`: public portfolio and public documentation library.
+- `biodata.html`, `biodata.js`: authenticated private biodata, CV, and private documentation.
+- `apps-script/Code.gs`, `apps-script/Login.html`: Google Apps Script backend and login interface.
 
-## Configure private access
-1. Create a project at https://script.google.com/.
-2. Copy `apps-script/Code.gs` into the Apps Script file `Code.gs`.
-3. Add an HTML file named `Login` and copy `apps-script/Login.html`.
-4. In **Project Settings → Script Properties**, add:
-   - `ACCESS_PASSWORD`: a long, unique shared password. Never commit it to GitHub.
-   - `PRIVATE_BIODATA_JSON`: private data as compact JSON. Example:
-```json
-{"sections":[{"title":"Personal information","fields":{"Full name":"Enter your value","Place and date of birth":"Enter your value","Email":"Enter your value","Phone":"Enter your value","Address":"Enter your value"}}]}
-```
-   Replace example values in Script Properties only, not in this repository.
-5. Select **Deploy → New deployment → Web app**; execute as **Me**, access **Anyone**.
-6. Copy the deployment URL ending in `/exec`.
-7. Replace `PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE` in `script.js` with that URL, then commit.
-8. Open the GitHub Pages website and test with the password.
+## Apps Script setup
 
-## Security notes
-- Password and private data are stored in Apps Script Script Properties, not GitHub.
-- Private data is returned only after server-side password validation.
-- A server-side session token expires after 20 minutes.
-- The attempt counter is a basic friction mechanism tied to a browser-generated client ID, not an IP address; it is not a substitute for strong account authentication.
-- Anyone who knows the shared password can view the private data. Use a unique password and share it only with intended recipients.
-- Do not put highly sensitive identifiers or information that should never be shared online behind a shared password. For stronger privacy, use Google-account-based access controls and restrict the Web App audience.
-- The public page intentionally omits home address, personal phone, exact birth date, physical measurements, and private email.
+1. Open the existing Google Apps Script project.
+2. Replace the contents of `Code.gs` with `apps-script/Code.gs`.
+3. Replace the contents of the HTML file named `Login` with `apps-script/Login.html`.
+4. In **Project Settings → Script Properties**, configure these properties:
 
+| Property | Value |
+|---|---|
+| `ACCESS_PASSWORD` | A long, unique password that is not committed to GitHub. |
+| `PUBLIC_PROJECTS_FOLDER_ID` | `1GmsbL_Nd4ImO1Kia9Q-P5bXbPxHdgYmc` |
+| `PUBLIC_DOCUMENTATION_FOLDER_ID` | `1s_wz1P84q7wPuq-tvvyZqkFMczhe5PDX` |
+| `PUBLIC_ACHIEVEMENTS_FOLDER_ID` | `1ZVwnGpVur4Y4bKxPiykekDQ9Y6qPhZqn` |
+| `PRIVATE_DOCUMENTATION_FOLDER_ID` | `1xc3DLoDV2V4_gQp8H3WQKzf4QtGClmaV` |
+| `PRIVATE_PROFILE_FILE_ID` | `1vK0Xw1qcJeUxAJ__9Am6VlKGF9Ax74jM` |
+| `PRIVATE_CV_FILE_ID` | `1GO-37jbT1NCRiXMROGwPlHWAzbN435rQ` |
 
-## Important: previous public history
-Removing the old CV and private fields from the latest branch does not erase earlier Git commits, cached copies, forks, or downloads. Because the previous public page contained personal contact and address information, treat those details as already exposed. If the repository must no longer contain that historical data, rewrite the repository history (for example with `git filter-repo`) and force-push the cleaned history; this is a separate, destructive operation and should be done carefully.
+Keep any existing `ACCESS_PASSWORD` value if it is already configured. The old `DOCUMENTATION_FOLDER_ID` property is accepted as a fallback for the public documentation folder, but the three new public folder properties are recommended.
+
+5. Confirm that files in the three public folders are shared as **Anyone with the link — Viewer**. The backend intentionally omits files that are not link-accessible.
+6. Deploy the Apps Script as a Web App: **Execute as Me**, access **Anyone**.
+7. If the deployment URL changes, update `PRIVATE_ACCESS_CONFIG.appsScriptUrl` in both `script.js` and `biodata.js`. The current repository URL has been retained; do not replace it unless a new deployment produces a different URL.
+8. Test public categories, login, academic profile, CV preview/download, and private document preview/download.
+
+## Security and limits
+
+- Passwords and private profile content must remain in Apps Script / Google Drive, never in public JavaScript.
+- The server validates a session token for every private request. Sessions expire after 20 minutes.
+- Failed password attempts are limited to five per generated browser client ID, followed by a 10-minute lockout.
+- Private document previews accept image and PDF files up to 8 MB each.
+- Public files must be link-accessible; private files do not need public sharing.
+- Anyone who knows the shared password can access the private section. Do not store highly sensitive identifiers or information that should never be published online.
+- Removing sensitive information from the current branch does not erase earlier Git commits, cached copies, forks, or downloads.
