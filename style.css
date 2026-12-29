@@ -327,3 +327,9 @@ body.dark-mode .modal-heading h2{color:var(--navy)}
 body.dark-mode .modal-close{background:#20384b;border-color:#456177;color:#f2f7fb}
 body.dark-mode .private-tabs{background:var(--paper)}
 @media(max-width:650px){.modal-card{padding:28px 16px 42px}.modal-heading{padding:8px 42px 20px 0;text-align:left}.modal-lock{margin:0 0 12px;width:46px;height:46px}.modal-close{top:16px;right:14px}.login-frame{height:285px}.private-section{padding:15px}.private-cv-viewer{height:62vh}}
+
+/* Private Drive document previews */
+.private-doc-preview{display:grid;gap:12px;margin-top:14px}
+.private-doc-preview iframe{width:100%;height:min(70vh,760px);border:1px solid var(--line);border-radius:12px;background:var(--white)}
+.private-doc-image{display:block;max-width:100%;max-height:70vh;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+@media(max-width:650px){.documentation-toolbar{flex-wrap:wrap}.documentation-search{flex-basis:100%}.documentation-toolbar select{min-height:44px;flex:1;min-width:0}}
