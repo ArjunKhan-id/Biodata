@@ -307,3 +307,23 @@ body.dark-mode .social-dollar{
     padding-right:18px;
   }
 }
+
+/* Full-page private biodata layout */
+.modal.is-open{display:block;padding:0;overflow-y:auto;background:var(--paper)}
+.modal-backdrop{display:none}
+.modal-card{position:relative;width:100%;max-width:none;min-height:100vh;min-height:100dvh;max-height:none;overflow:visible;margin:0;padding:42px clamp(18px,5vw,72px) 56px;border:0;border-radius:0;box-shadow:none;background:var(--paper)}
+.modal-close{position:fixed;top:22px;right:clamp(18px,4vw,52px);z-index:5;width:42px;height:42px;border:1px solid var(--line);background:var(--white);box-shadow:0 5px 18px rgba(16,36,58,.08)}
+.modal-heading{max-width:1120px;margin:0 auto 28px;padding:8px 55px 24px;border-bottom:1px solid var(--line)}
+.modal-heading h2{font-size:clamp(1.8rem,4vw,2.5rem)}
+.setup-notice,.login-frame,.privacy-note{width:min(100%,760px);margin-left:auto;margin-right:auto}
+.login-frame{height:270px;border-radius:14px;background:var(--white)}
+.private-result{width:100%;max-width:1120px;min-height:50vh;margin:0 auto;padding:8px 0 24px;border-top:0}
+.private-tabs{position:sticky;top:0;z-index:3;padding:12px 0;background:var(--paper)}
+.private-section{padding:20px 22px}
+.private-cv-viewer{height:min(72vh,820px)}
+.private-close-button{margin:28px 0 0}
+body.dark-mode .modal-card{background:var(--paper);color:var(--ink)}
+body.dark-mode .modal-heading h2{color:var(--navy)}
+body.dark-mode .modal-close{background:#20384b;border-color:#456177;color:#f2f7fb}
+body.dark-mode .private-tabs{background:var(--paper)}
+@media(max-width:650px){.modal-card{padding:28px 16px 42px}.modal-heading{padding:8px 42px 20px 0;text-align:left}.modal-lock{margin:0 0 12px;width:46px;height:46px}.modal-close{top:16px;right:14px}.login-frame{height:285px}.private-section{padding:15px}.private-cv-viewer{height:62vh}}
