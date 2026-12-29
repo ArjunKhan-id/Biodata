@@ -220,3 +220,90 @@ body.dark-mode button:disabled,
 body.dark-mode .button:disabled {
   opacity:.65!important;
 }
+
+
+/* Full-width sticky navigation and stronger dark-mode icon contrast */
+.nav-bar{
+  width:100vw;
+  margin-left:calc(50% - 50vw);
+  padding-left:max(34px,calc((100vw - 1220px)/2 + 34px));
+  padding-right:max(34px,calc((100vw - 1220px)/2 + 34px));
+}
+body.dark-mode .brand-mark,
+body.dark-mode .site-footer .brand-mark{
+  background:#dceaf5!important;
+  color:#10243a!important;
+  opacity:1!important;
+  filter:none!important;
+}
+body.dark-mode .tag-icon,
+body.dark-mode .visual-note,
+body.dark-mode .goal-icon{
+  background:#203b50!important;
+  border-color:#456177!important;
+  color:#9de2fa!important;
+  opacity:1!important;
+  filter:none!important;
+}
+body.dark-mode .focus-icon,
+body.dark-mode .interest-icon,
+body.dark-mode .project-symbol{
+  background:#24465e!important;
+  color:#a8e9fb!important;
+  border:1px solid #47718a!important;
+  opacity:1!important;
+  filter:none!important;
+}
+body.dark-mode .hero-meta i,
+body.dark-mode .visual-note i,
+body.dark-mode .interest-icon i,
+body.dark-mode .project-symbol i,
+body.dark-mode .goal-icon i,
+body.dark-mode .tag-icon i{
+  color:#9de2fa!important;
+  opacity:1!important;
+  filter:none!important;
+}
+.social-links a[aria-label="ArjunKhan web"]{
+  position:relative;
+  color:#1689a8;
+}
+.social-dollar{
+  position:absolute;
+  right:3px;
+  bottom:1px;
+  width:13px;
+  height:13px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#1689a8;
+  color:#fff;
+  font:800 9px/1 'DM Sans',sans-serif;
+  border:1px solid var(--white);
+}
+.social-links a[aria-label="ArjunKhan web"]:hover{
+  background:#1689a8;
+  border-color:#1689a8;
+  color:#fff;
+}
+body.dark-mode .social-links a[aria-label="ArjunKhan web"]{
+  background:#1b3042;
+  color:#75d9ef;
+  border-color:#456177;
+}
+body.dark-mode .social-links a[aria-label="ArjunKhan web"]:hover{
+  background:#1689a8;
+  color:#fff;
+}
+body.dark-mode .social-dollar{
+  background:#75a9bb;
+  color:#10243a;
+  border-color:#1b3042;
+}
+@media(max-width:650px){
+  .nav-bar{
+    padding-left:18px;
+    padding-right:18px;
+  }
+}
