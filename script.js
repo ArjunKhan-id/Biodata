@@ -1,5 +1,5 @@
 /* Public configuration only. Never put passwords or private biodata here. */
-const PRIVATE_ACCESS_CONFIG = { appsScriptUrl: "https://script.google.com/macros/s/AKfycbzqVJHMe7WUfaO2bEAwMbZkSaMqmxzu8XZP5nOQ2aZag17Dg-5-r657zS1Lo6XuFOIvbQ/exec" };
+const PRIVATE_ACCESS_CONFIG = { appsScriptUrl: "https://script.google.com/macros/s/AKfycby0IbUs_wRjpyOvWtIvt8s_vHrGgd-ctlA134YoDQK75mg0JcUDzcion0-fVgHCDRQNow/exec" };
 const modal=document.getElementById("private-modal"),frame=document.getElementById("login-frame"),setupNotice=document.getElementById("setup-notice"),privateResult=document.getElementById("private-result");
 const isConfigured=/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(PRIVATE_ACCESS_CONFIG.appsScriptUrl);
 let privateExpiryTimer=null,privateCvObjectUrl=null;
