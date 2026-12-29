@@ -20,9 +20,9 @@ GitHub Pages portfolio with public project documentation and a password-protecte
 | `PUBLIC_PROJECTS_FOLDER_ID` | `1GmsbL_Nd4ImO1Kia9Q-P5bXbPxHdgYmc` |
 | `PUBLIC_DOCUMENTATION_FOLDER_ID` | `1s_wz1P84q7wPuq-tvvyZqkFMczhe5PDX` |
 | `PUBLIC_ACHIEVEMENTS_FOLDER_ID` | `1ZVwnGpVur4Y4bKxPiykekDQ9Y6qPhZqn` |
-| `PRIVATE_DOCUMENTATION_FOLDER_ID` | `1xc3DLoDV2V4_gQp8H3WQKzf4QtGClmaV` |
-| `PRIVATE_PROFILE_FILE_ID` | `1vK0Xw1qcJeUxAJ__9Am6VlKGF9Ax74jM` |
-| `PRIVATE_CV_FILE_ID` | `1GO-37jbT1NCRiXMROGwPlHWAzbN435rQ` |
+| `PRIVATE_DOCUMENTATION_FOLDER_ID` | Private Drive folder ID; configure in Script Properties only. |
+| `PRIVATE_PROFILE_FILE_ID` | Private `biodata.json` file ID; configure in Script Properties only. |
+| `PRIVATE_CV_FILE_ID` | Private CV PDF file ID; configure in Script Properties only. |
 
 Keep any existing `ACCESS_PASSWORD` value if it is already configured. The old `DOCUMENTATION_FOLDER_ID` property is accepted as a fallback for the public documentation folder, but the three new public folder properties are recommended.
 
