@@ -163,6 +163,12 @@ const docsGrid=document.getElementById("documentation-grid");
 const docsStatus=document.getElementById("documentation-status");
 const docsSearch=document.getElementById("documentation-search");
 const docsFilter=document.getElementById("documentation-filter");
+const docsToolbar=document.querySelector(".documentation-toolbar");
+const docsCategoryFilter=document.createElement("select");
+docsCategoryFilter.id="documentation-category-filter";
+docsCategoryFilter.setAttribute("aria-label","Filter documentation category");
+docsCategoryFilter.innerHTML='<option value="all">All categories</option><option value="Projek">Projects</option><option value="Dokumentasi">Documentation</option><option value="Prestasi">Achievements</option>';
+if(docsToolbar&&docsFilter)docsToolbar.insertBefore(docsCategoryFilter,docsFilter);
 const docsViewer=document.getElementById("documentation-viewer");
 const docsViewerTitle=document.getElementById("documentation-viewer-title");
 const docsViewerContent=document.getElementById("documentation-viewer-content");
@@ -184,15 +190,19 @@ function updateDocumentationLanguage(){
   docsFilter.options[0].text=id?"Semua berkas":"All files";
   docsFilter.options[1].text=id?"Foto":"Photos";
   docsFilter.options[2].text=id?"Dokumen PDF":"PDF documents";
+  docsCategoryFilter.options[0].text=id?"Semua kategori":"All categories";
+  docsCategoryFilter.options[1].text=id?"Projek":"Projects";
+  docsCategoryFilter.options[2].text=id?"Dokumentasi":"Documentation";
+  docsCategoryFilter.options[3].text=id?"Prestasi":"Achievements";
   if(documentationFiles.length)renderDocumentation();
 }
 function renderDocumentation(){
   const id=currentLanguage==="id";
-  const query=docsSearch.value.trim().toLowerCase(),filter=docsFilter.value;
+  const query=docsSearch.value.trim().toLowerCase(),filter=docsFilter.value,categoryFilter=docsCategoryFilter.value;
   const filtered=documentationFiles.filter(file=>{
     const matchesType=filter==="all"||(filter==="image"&&file.kind==="image")||(filter==="pdf"&&file.kind==="pdf");
     const haystack=[file.name,file.description,file.category].join(" ").toLowerCase();
-    return matchesType&&haystack.includes(query);
+    return matchesType&&(categoryFilter==="all"||file.category===categoryFilter)&&haystack.includes(query);
   });
   docsGrid.replaceChildren();
   docsStatus.textContent=filtered.length?(id?filtered.length+" berkas ditemukan.":filtered.length+" file(s) found."):(id?"Tidak ada dokumentasi yang cocok.":"No matching documentation found.");
@@ -203,7 +213,7 @@ function renderDocumentation(){
     else{const icon=document.createElement("span");icon.className="documentation-pdf-icon";icon.innerHTML='<i class="fa-solid fa-file-pdf"></i>';preview.appendChild(icon);}
     preview.addEventListener("click",()=>openDocumentationPreview(file));
     const body=document.createElement("div");body.className="documentation-card-body";
-    const category=document.createElement("span");category.className="documentation-category";category.textContent=file.kind==="pdf"?(id?"DOKUMEN PDF":"PDF DOCUMENT"):(id?"FOTO":"PHOTO");
+    const category=document.createElement("span");category.className="documentation-category";category.textContent=(id?file.category:file.category==="Projek"?"PROJECTS":file.category==="Dokumentasi"?"DOCUMENTATION":"ACHIEVEMENTS")+" · "+(file.kind==="pdf"?(id?"PDF":"PDF"):(id?"FOTO":"PHOTO"));
     const title=document.createElement("h3");title.textContent=file.name;
     const description=document.createElement("p");description.textContent=file.description||(id?"Tidak ada deskripsi.":"No description provided.");
     const actions=document.createElement("div");actions.className="documentation-actions";
@@ -219,7 +229,7 @@ function openDocumentationPreview(file){
   docsViewer.classList.add("is-open");docsViewer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
 }
 function closeDocumentationPreview(){docsViewer.classList.remove("is-open");docsViewer.setAttribute("aria-hidden","true");docsViewerContent.replaceChildren();document.body.style.overflow="";}
-docsSearch.addEventListener("input",renderDocumentation);docsFilter.addEventListener("change",renderDocumentation);
+docsSearch.addEventListener("input",renderDocumentation);docsFilter.addEventListener("change",renderDocumentation);docsCategoryFilter.addEventListener("change",renderDocumentation);
 document.getElementById("documentation-viewer-close").addEventListener("click",closeDocumentationPreview);
 docsViewer.querySelector("[data-close-document]").addEventListener("click",closeDocumentationPreview);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&docsViewer.classList.contains("is-open"))closeDocumentationPreview();});
