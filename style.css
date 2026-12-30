@@ -327,3 +327,47 @@ body.dark-mode .modal-heading h2{color:var(--navy)}
 body.dark-mode .modal-close{background:#20384b;border-color:#456177;color:#f2f7fb}
 body.dark-mode .private-tabs{background:var(--paper)}
 @media(max-width:650px){.modal-card{padding:28px 16px 42px}.modal-heading{padding:8px 42px 20px 0;text-align:left}.modal-lock{margin:0 0 12px;width:46px;height:46px}.modal-close{top:16px;right:14px}.login-frame{height:285px}.private-section{padding:15px}.private-cv-viewer{height:62vh}}
+
+
+/* Authenticated private profile: full-page editorial layout */
+.private-page{width:100%;color:var(--ink)}
+.private-hero{position:relative;min-height:300px;display:flex;align-items:flex-end;overflow:hidden;border-radius:22px;background:linear-gradient(120deg,#12324b,#246d91 65%,#7ebbd0);background-position:center;background-size:cover;color:#fff}
+.private-hero-content{position:relative;z-index:1;width:100%;padding:clamp(25px,5vw,58px)}
+.private-hero h1{margin:8px 0;font:800 clamp(2rem,5vw,3.6rem) 'Manrope',sans-serif;color:#fff}
+.private-eyebrow{margin:0 0 8px;font-size:.68rem;font-weight:800;letter-spacing:.16em;color:#4c9cc2}
+.private-hero .private-eyebrow{color:#bcecff}
+.private-hero-subtitle{max-width:620px;margin:0;color:#e5f4fb;font-size:.96rem}
+.private-avatar{width:92px;height:92px;margin-bottom:16px;border:3px solid rgba(255,255,255,.85);border-radius:50%;object-fit:cover;box-shadow:0 8px 24px #071a2b55}
+.private-page-nav{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px;padding:15px 0;margin:12px 0 22px;background:var(--paper)}
+.private-page-nav a{padding:9px 13px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--white);font-size:.78rem;font-weight:700;text-decoration:none}
+.private-page-nav a:hover{border-color:#56a7ca;color:#1681ad}
+.private-page-section{padding:24px 0 30px;scroll-margin-top:90px;border-bottom:1px solid var(--line)}
+.private-section-heading{margin-bottom:15px}
+.private-section-heading h2{margin:0;font:800 clamp(1.5rem,3vw,2.15rem) 'Manrope',sans-serif;color:var(--navy)}
+.private-section-intro{max-width:700px;margin:0 0 20px;color:var(--muted);font-size:.9rem}
+.private-page .private-section{margin:13px 0;padding:20px 22px;background:var(--white);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.private-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.private-document-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--white);box-shadow:var(--shadow)}
+.private-document-preview{height:190px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#e7f0f5,#d2e4ee)}
+.private-document-preview img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.private-document-card:hover .private-document-preview img{transform:scale(1.035)}
+.private-document-icon{font-size:3rem;color:#3984a8}
+.private-document-body{padding:16px}
+.private-document-body h3{margin:0 0 7px;font:700 .98rem 'Manrope',sans-serif;color:var(--navy);overflow-wrap:anywhere}
+.private-document-body p{min-height:36px;margin:0 0 12px;color:var(--muted);font-size:.8rem}
+.private-document-link{display:inline-flex;padding:8px 11px;border-radius:9px;background:var(--navy-2);color:#fff;text-decoration:none;font-size:.76rem;font-weight:700}
+.private-empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.private-page-footer{padding:24px 0 4px;color:var(--muted);font-size:.75rem}
+.private-session-expired{padding:18px;border:1px solid #d9a34b;border-radius:12px;color:var(--ink)}
+body.dark-mode .private-page-nav a{background:#142433;border-color:#31495d;color:#e5edf4}
+body.dark-mode .private-page .private-section,body.dark-mode .private-document-card{background:#142433;border-color:#263b4d}
+body.dark-mode .private-document-preview{background:linear-gradient(135deg,#1b3042,#29485e)}
+body.dark-mode .private-document-icon{color:#9de2fa}
+body.dark-mode .private-section-heading h2,body.dark-mode .private-document-body h3{color:#e5edf4}
+@media(max-width:900px){.private-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.private-hero{min-height:250px;border-radius:15px}.private-hero-content{padding:24px}.private-avatar{width:76px;height:76px}.private-page-nav{gap:6px}.private-page-nav a{padding:8px 10px;font-size:.72rem}.private-page-section{padding:20px 0}.private-gallery{grid-template-columns:1fr}.private-document-preview{height:210px}.private-page .private-section{padding:15px}.private-cv-viewer{height:62vh}}
+
+.private-about-card{max-width:900px}
+.private-about-paragraph{margin:0 0 16px;color:var(--ink);font-size:.94rem;line-height:1.85}
+.private-about-paragraph:last-child{margin-bottom:0}
+body.dark-mode .private-about-paragraph{color:#e5edf4}
