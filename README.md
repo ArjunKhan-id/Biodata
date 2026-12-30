@@ -27,9 +27,10 @@ GitHub Pages portfolio with public project documentation and a password-protecte
 Keep any existing `ACCESS_PASSWORD` value if it is already configured. The old `DOCUMENTATION_FOLDER_ID` property is accepted as a fallback for the public documentation folder, but the three new public folder properties are recommended.
 
 5. Confirm that files in the three public folders are shared as **Anyone with the link — Viewer**. The backend intentionally omits files that are not link-accessible.
-6. Deploy the Apps Script as a Web App: **Execute as Me**, access **Anyone**.
-7. If the deployment URL changes, update `PRIVATE_ACCESS_CONFIG.appsScriptUrl` in both `script.js` and `biodata.js`. The current repository URL has been retained; do not replace it unless a new deployment produces a different URL.
-8. Test public categories, login, academic profile, CV preview/download, and private document preview/download.
+6. After changing `Code.gs` or `Login.html`, open **Deploy → Manage deployments**, edit the existing Web App deployment, choose **New version**, then deploy. Saving Script Properties alone does not require a new deployment, but code changes do.
+7. Keep the deployment set to **Execute as Me**, access **Anyone**. Copy the `/exec` URL from that exact deployment.
+8. Confirm that the `/exec` URL is identical in `PRIVATE_ACCESS_CONFIG.appsScriptUrl` in both `script.js` and `biodata.js`. If it differs, update both files on this branch. Do not use a URL from another Apps Script project or an older deployment.
+9. Test public categories, login, academic profile, CV preview/download, and private document preview/download. If a property exists in the Apps Script editor but the website reports it missing, first verify that the website URL points to the same Apps Script project, then verify the deployed version.
 
 ## Security and limits
 
