@@ -1,13 +1,13 @@
 /* Public configuration only. Never put passwords or private biodata here. */
-const PRIVATE_ACCESS_CONFIG = { appsScriptUrl: "https://script.google.com/macros/s/AKfycby0IbUs_wRjpyOvWtIvt8s_vHrGgd-ctlA134YoDQK75mg0JcUDzcion0-fVgHCDRQNow/exec" };
+const PRIVATE_ACCESS_CONFIG = { workerUrl: "https://biodata.arscience3.workers.dev", appsScriptUrl: "https://script.google.com/macros/s/AKfycby0IbUs_wRjpyOvWtIvt8s_vHrGgd-ctlA134YoDQK75mg0JcUDzcion0-fVgHCDRQNow/exec" };
 const modal=document.getElementById("private-modal"),frame=document.getElementById("login-frame"),setupNotice=document.getElementById("setup-notice"),privateResult=document.getElementById("private-result");
-const isConfigured=/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(PRIVATE_ACCESS_CONFIG.appsScriptUrl);
+const isConfigured=/^https:\/\/[^/]+\.workers\.dev$/.test(PRIVATE_ACCESS_CONFIG.workerUrl);
 let privateExpiryTimer=null,privateCvObjectUrl=null;
 function openPrivateModal(){
   modal.classList.add("is-open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   privateResult.hidden=true;privateResult.replaceChildren();
   if(!isConfigured){setupNotice.hidden=false;frame.hidden=true;return;}
-  setupNotice.hidden=true;frame.hidden=false;if(!frame.src)frame.src=PRIVATE_ACCESS_CONFIG.appsScriptUrl;
+  setupNotice.hidden=true;frame.hidden=false;if(!frame.src)frame.src="login.html";
 }
 function clearPrivateData(){
   if(privateExpiryTimer)clearTimeout(privateExpiryTimer);
@@ -122,9 +122,13 @@ function renderPrivateData(payload){
   privateExpiryTimer=setTimeout(()=>{clearPrivateData();const notice=document.createElement("p");notice.className="private-session-expired";notice.textContent="Your private session expired. Enter the password again to continue.";privateResult.appendChild(notice);privateResult.hidden=false;},20*60*1000);
 }
 window.addEventListener("message",event=>{
-  const trustedOrigin=event.origin==="https://script.google.com"||event.origin.endsWith(".googleusercontent.com");
-  if(!trustedOrigin||!event.data||typeof event.data!=="object")return;
+  if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
+  if(!event.data||typeof event.data!=="object")return;
   if(event.data.type==="BIODATA_AUTH_SUCCESS")renderPrivateData(event.data.payload);
+  if(event.data.type==="BIODATA_AUTH_ERROR"){
+    frame.hidden=false;
+    if(event.data.message)console.warn("Private login:",event.data.message);
+  }
 });
 const menuToggle=document.getElementById("menu-toggle"),navLinks=document.querySelector(".nav-links");
 menuToggle.addEventListener("click",()=>{const open=navLinks.classList.toggle("is-open");menuToggle.setAttribute("aria-expanded",String(open));});
