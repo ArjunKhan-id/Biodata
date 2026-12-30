@@ -48,7 +48,9 @@ async function api(action,payload){
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify({action,payload})
   });
-  let result;\n  try{result=await response.json();}\n  catch{throw new Error('Server mengirim respons tidak valid (HTTP '+response.status+').');}
+  let result;
+  try{result=await response.json();}
+  catch{throw new Error('Server mengirim respons tidak valid (HTTP '+response.status+').');}
   if(!response.ok||!result||result.ok!==true)
     throw new Error(result&&result.error||"Permintaan ke server gagal.");
   return result.data;
