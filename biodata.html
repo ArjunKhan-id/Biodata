@@ -20,7 +20,18 @@
 .private-hero-heading h1{font:800 clamp(2.4rem,5vw,4.1rem)/1.1 'Manrope',sans-serif;letter-spacing:-.05em;color:var(--navy);margin:12px 0}
 .private-hero-heading p:last-child{color:var(--muted);max-width:650px}
 .private-page-content{min-height:48vh;padding-bottom:30px}
-.private-page-content .login-frame{display:block;width:min(100%,560px);height:430px;margin:14px auto;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:var(--shadow)}
+.private-login-card{width:min(100%,560px);margin:14px auto;padding:30px;border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:var(--shadow);text-align:left}
+.private-login-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#eaf5fa;color:#258bbd;font-size:1.1rem;margin-bottom:16px}
+.private-login-card h2{font:800 1.45rem 'Manrope',sans-serif;color:var(--navy);margin:0 0 7px}
+.private-login-card>p{color:var(--muted);font-size:.86rem;margin:0 0 20px}
+.private-login-card label{display:block;font-size:.76rem;font-weight:800;color:var(--navy);margin-bottom:7px}
+.private-password-field{display:flex;gap:8px}
+.private-password-field input{flex:1;min-width:0;min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font:inherit}
+.private-password-field button{min-width:82px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--navy);font-weight:700;cursor:pointer}
+.private-login-submit{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:11px;background:var(--navy);color:white;font-weight:800;cursor:pointer}
+.private-login-submit:disabled{opacity:.6;cursor:wait}
+.private-login-status{min-height:1.5em;margin:10px 0 0!important;font-size:.82rem!important;color:var(--muted)!important}
+.private-login-hint{margin:12px 0 0!important;font-size:.73rem!important;color:var(--muted)!important}
 .private-page-content .setup-notice{max-width:560px;margin:20px auto}
 .private-result{width:100%;padding:10px 0 30px}
 .private-result[hidden]{display:none}
@@ -46,7 +57,7 @@ body.dark-mode .private-session-bar{background:#142433;border-color:#263b4d}
 body.dark-mode .private-session-time{color:#e5edf4}
 body.dark-mode .private-footer-social a{background:#142433;border-color:#263b4d;color:#e5edf4}
 @media(max-width:760px){.private-shell{padding:0 20px}.private-nav{min-height:72px;gap:10px}.private-nav-links{display:none}.private-hero-heading{padding:38px 0 20px}.private-session-bar{top:72px}.private-page-footer{align-items:flex-start;flex-direction:column}}
-@media(max-width:560px){.private-shell{padding:0 16px}.private-nav-tools .tool-button{width:36px;height:36px}.private-page-content .login-frame{height:430px}.private-cv-viewer{height:65vh}.private-session-bar{padding:10px 12px}.private-page-content .private-section{padding:15px}}
+@media(max-width:560px){.private-shell{padding:0 16px}.private-login-card{padding:22px 18px}.private-nav-tools .tool-button{width:36px;height:36px}.private-page-content .login-frame{height:430px}.private-cv-viewer{height:65vh}.private-session-bar{padding:10px 12px}.private-page-content .private-section{padding:15px}}
 </style>
 </head>
 <body>
@@ -60,7 +71,18 @@ body.dark-mode .private-footer-social a{background:#142433;border-color:#263b4d;
 <header class="private-hero-heading"><p class="eyebrow"><span class="status-dot"></span> PRIVATE PROFILE · ARJUN KHAN</p><h1>Full <span class="gradient-text">biodata.</span></h1><p>Profil akademik, perjalanan, CV, dan dokumentasi dalam satu ruang privat.</p></header>
 <main class="private-page-content" aria-live="polite">
 <div class="setup-notice" id="setup-notice" hidden>Akses privat belum dikonfigurasi. Periksa konfigurasi Worker.</div>
-<iframe id="login-frame" title="Form autentikasi biodata privat" class="login-frame" loading="eager" referrerpolicy="no-referrer"></iframe>
+<section class="private-login-card" id="login-card" aria-labelledby="login-title">
+<div class="private-login-icon"><i class="fa-solid fa-lock"></i></div>
+<h2 id="login-title">Akses biodata privat</h2>
+<p>Masukkan password untuk membuka profil lengkap, CV, dan dokumentasi.</p>
+<form id="private-login-form">
+<label for="private-password">Password biodata</label>
+<div class="private-password-field"><input id="private-password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button type="button" id="private-password-toggle" aria-label="Tampilkan password">Lihat</button></div>
+<button class="private-login-submit" id="private-login-submit" type="submit"><i class="fa-solid fa-unlock-keyhole"></i> Masuk</button>
+<p id="private-login-status" class="private-login-status" role="status" aria-live="polite"></p>
+</form>
+<p class="private-login-hint"><i class="fa-solid fa-clock"></i> Sesi akses berlaku selama 20 menit.</p>
+</section>
 <div id="private-result" class="private-result" hidden></div>
 <p class="privacy-note"><i class="fa-solid fa-lock"></i> Data pribadi hanya diminta dari Google Apps Script setelah autentikasi berhasil.</p>
 </main>
