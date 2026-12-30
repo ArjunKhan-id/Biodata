@@ -1,55 +1,70 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10243a">
-<title>Private Biodata — Arjun Khan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a"><meta name="description" content="Private biodata and academic profile.">
+<title>Full Biodata — Arjun Khan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 <style>
-html,body{min-height:100%;background:var(--paper)}
-.private-page{position:relative;z-index:1;min-height:100vh;min-height:100dvh;padding:34px clamp(18px,5vw,72px) 60px}
-.private-page-header{max-width:1120px;margin:0 auto 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);padding:8px 0 22px}
-.private-page-heading{max-width:1120px;margin:0 auto 26px}
-.private-page-heading h1{font:800 clamp(1.9rem,4vw,2.7rem)/1.15 'Manrope',sans-serif;color:var(--navy);margin:8px 0}
-.private-page-heading p:last-child{color:var(--muted);font-size:.9rem}
-.private-page-content{max-width:1120px;margin:0 auto}
-.private-page-content .login-frame{display:block;width:min(100%,760px);height:285px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:var(--white)}
-.private-page-content .setup-notice{max-width:760px;margin:0 auto}
-.private-page-content .private-result{width:100%;padding:8px 0 28px;border:0}
-.private-page-content .private-tabs{position:sticky;top:0;z-index:3;padding:12px 0;background:var(--paper)}
-.private-page-content .private-section{padding:20px 22px}
-.private-page-content .private-cv-viewer{width:100%;height:min(75vh,850px)}
-.private-page-content .private-cv-actions{display:flex;justify-content:flex-end;margin-top:12px}
-.private-page-content .private-cv-actions a{display:inline-flex;align-items:center}
-.private-page-content .privacy-note{text-align:center;margin:22px auto 0;color:var(--muted);font-size:.72rem}
-.private-page-content .private-intro{margin:0 0 14px;color:var(--muted)}
-@media(max-width:600px){.private-page{padding:20px 16px 42px}.private-page-header{align-items:flex-start}.private-page-content .private-section{padding:15px}.private-page-content .private-cv-viewer{height:62vh}.private-page-content .private-tabs{top:0}}
+.private-shell{max-width:1220px;margin:auto;padding:0 34px}
+.private-nav{position:sticky;top:0;z-index:30;min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);background:rgba(245,248,251,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.private-nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.private-nav-links a{padding:8px 12px;border:1px solid transparent;border-radius:11px;color:var(--muted);font-size:.84rem;font-weight:700}
+.private-nav-links a:hover,.private-nav-links a.active{background:#e4f1f8;border-color:#c8e1ee;color:#176f9f}
+.private-nav-tools{display:flex;align-items:center;gap:8px}
+.private-nav-tools .tool-button{width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--navy);cursor:pointer}
+.private-hero-heading{padding:52px 0 26px}
+.private-hero-heading h1{font:800 clamp(2.4rem,5vw,4.1rem)/1.1 'Manrope',sans-serif;letter-spacing:-.05em;color:var(--navy);margin:12px 0}
+.private-hero-heading p:last-child{color:var(--muted);max-width:650px}
+.private-page-content{min-height:48vh;padding-bottom:30px}
+.private-page-content .login-frame{display:block;width:min(100%,560px);height:310px;margin:22px auto;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:var(--shadow)}
+.private-page-content .setup-notice{max-width:560px;margin:20px auto}
+.private-result{width:100%;padding:10px 0 30px}
+.private-result[hidden]{display:none}
+.private-session-bar{position:sticky;top:88px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--white);box-shadow:var(--shadow)}
+.private-session-status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.8rem;font-weight:700}
+.private-session-status i{color:#25a879}
+.private-session-time{font-variant-numeric:tabular-nums;color:var(--navy);font-weight:800}
+.private-session-bar.is-warning .private-session-time{color:#d97706}
+.private-session-bar.is-expired{border-color:#e5a1a1}
+.private-cv-viewer{width:100%;height:min(78vh,900px);border:1px solid var(--line);border-radius:14px;background:#fff}
+.private-cv-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.private-page-footer{border-top:1px solid var(--line);padding:26px 0 34px;display:flex;align-items:center;justify-content:space-between;gap:18px;color:var(--muted);font-size:.74rem}
+.private-footer-copy{max-width:540px}
+.private-footer-social{display:flex;gap:9px}
+.private-footer-social a{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--white);color:var(--navy)}
+.private-footer-social a:hover{background:var(--navy);color:white}
+.private-page-content .privacy-note{text-align:center;margin:20px auto;color:var(--muted);font-size:.72rem}
+.private-empty-state{padding:20px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+body.dark-mode .private-nav{background:rgba(12,23,34,.94);border-color:var(--line)}
+body.dark-mode .private-nav-links a:hover,body.dark-mode .private-nav-links a.active{background:#1b3042;border-color:#31495d;color:#c9eaff}
+body.dark-mode .private-nav-tools .tool-button{background:#142433;color:#e5edf4;border-color:#263b4d}
+body.dark-mode .private-session-bar{background:#142433;border-color:#263b4d}
+body.dark-mode .private-session-time{color:#e5edf4}
+body.dark-mode .private-footer-social a{background:#142433;border-color:#263b4d;color:#e5edf4}
+@media(max-width:760px){.private-shell{padding:0 20px}.private-nav{min-height:72px;gap:10px}.private-nav-links{display:none}.private-hero-heading{padding:38px 0 20px}.private-session-bar{top:72px}.private-page-footer{align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.private-shell{padding:0 16px}.private-nav-tools .tool-button{width:36px;height:36px}.private-page-content .login-frame{height:315px}.private-cv-viewer{height:65vh}.private-session-bar{padding:10px 12px}.private-page-content .private-section{padding:15px}}
 </style>
 </head>
 <body>
 <div class="sky-scene" id="sky-scene" data-theme="day" aria-hidden="true"><div class="sky-stars"></div><div class="sky-sun"></div><div class="sky-moon"><span></span></div><div class="sky-cloud cloud-one"></div><div class="sky-cloud cloud-two"></div><div class="sky-cloud cloud-three"></div></div>
-<main class="private-page">
-<header class="private-page-header">
+<div class="private-shell">
+<nav class="private-nav" aria-label="Main navigation">
 <a class="brand" href="index.html"><span class="brand-mark">A</span><span>ARJUN<span class="brand-muted">KHAN</span></span></a>
-<a class="button button-ghost" href="index.html"><i class="fa-solid fa-arrow-left"></i> Back to portfolio</a>
-</header>
-<section class="private-page-heading">
-<p class="eyebrow"><i class="fa-solid fa-shield-halved"></i> RESTRICTED INFORMATION</p>
-<h1>Full biodata</h1>
-<p>Masuk menggunakan kata sandi untuk melihat informasi akademik dan dokumen CV.</p>
-</section>
-<section class="private-page-content" aria-live="polite">
-<div class="setup-notice" id="setup-notice" hidden>Private access has not been configured. Please check the Google Apps Script deployment URL.</div>
-<iframe id="login-frame" title="Private biodata password form" class="login-frame" loading="lazy" referrerpolicy="no-referrer"></iframe>
+<div class="private-nav-links"><a href="#private-profile">Biodata</a><a href="#private-about">About me</a><a href="#private-cv">CV</a><a href="#private-documentation">Dokumentasi</a></div>
+<div class="private-nav-tools"><a class="tool-button" href="index.html" aria-label="Kembali ke halaman utama" title="Halaman utama" style="display:grid;place-items:center"><i class="fa-solid fa-house"></i></a><button class="tool-button" id="language-toggle" type="button" aria-label="Ganti bahasa">ID</button><button class="tool-button" id="theme-toggle" type="button" aria-label="Ganti tema"><i class="fa-solid fa-moon"></i></button></div>
+</nav>
+<header class="private-hero-heading"><p class="eyebrow"><span class="status-dot"></span> PRIVATE PROFILE · ARJUN KHAN</p><h1>Full <span class="gradient-text">biodata.</span></h1><p>Profil akademik, perjalanan, CV, dan dokumentasi dalam satu ruang privat.</p></header>
+<main class="private-page-content" aria-live="polite">
+<div class="setup-notice" id="setup-notice" hidden>Akses privat belum dikonfigurasi. Periksa konfigurasi Worker.</div>
+<iframe id="login-frame" title="Form autentikasi biodata privat" class="login-frame" loading="eager" referrerpolicy="no-referrer"></iframe>
 <div id="private-result" class="private-result" hidden></div>
 <p class="privacy-note"><i class="fa-solid fa-lock"></i> Data pribadi hanya diminta dari Google Apps Script setelah autentikasi berhasil.</p>
-</section>
 </main>
+<footer class="private-page-footer"><div class="private-footer-copy"><a class="brand" href="index.html"><span class="brand-mark">A</span><span>ARJUN<span class="brand-muted">KHAN</span></span></a><p style="margin-top:9px">© 2027 Arjun Khan. Catatan perjalanan akademik dan karya pribadi.</p></div><div class="private-footer-social" aria-label="Media sosial"><a href="https://facebook.com/arjun.879113" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a><a href="https://instagram.com/arjun_666sec" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="https://github.com/arjunkhan-id" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a><a href="https://tiktok.com/arjun6462" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a></div></footer>
+</div>
 <script src="biodata.js"></script>
-</body>
-</html>
+</body></html>
