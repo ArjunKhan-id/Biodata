@@ -7,8 +7,18 @@ const eyeToggle=document.getElementById("toggle-password");eyeToggle.addEventLis
 const clientId=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("");
 form.addEventListener("submit",event=>{event.preventDefault();const password=input.value;if(!password)return;button.disabled=true;message.style.color="#718292";message.textContent="Checking password…";
 google.script.run.withSuccessHandler(result=>{if(!result||!result.ok){message.style.color="#b33d35";message.textContent=result&&result.message?result.message:"Unable to authenticate.";button.disabled=false;return;}
-message.style.color="#26845c";message.textContent="Password accepted. Loading biodata…";
-google.script.run.withSuccessHandler(data=>{google.script.run.withSuccessHandler(cv=>{input.value="";button.disabled=false;message.textContent="";window.top.postMessage({type:"BIODATA_AUTH_SUCCESS",payload:{profile:data,cv:cv&&cv.ok?cv:cv}},"*");}).withFailureHandler(error=>{input.value="";button.disabled=false;message.textContent="Academic profile loaded, but CV could not be loaded: "+(error&&error.message?error.message:"unknown error");window.top.postMessage({type:"BIODATA_AUTH_SUCCESS",payload:{profile:data,cv:{ok:false,message:"CV could not be loaded."}}},"*");}).getPrivateCv(result.token);}).withFailureHandler(error=>{message.style.color="#b33d35";message.textContent=error&&error.message?error.message:"Could not load private biodata.";button.disabled=false;}).getPrivateData(result.token);
+activeSessionToken=result.token;message.style.color="#26845c";message.textContent="Password accepted. Loading biodata…";
+google.script.run.withSuccessHandler(data=>{google.script.run.withSuccessHandler(cv=>{google.script.run.withSuccessHandler(docs=>{input.value="";button.disabled=false;message.textContent="";window.top.postMessage({type:"BIODATA_AUTH_SUCCESS",payload:{profile:data,cv:cv&&cv.ok?cv:cv,docs:docs&&docs.ok?docs:{ok:false,files:[]}}},"*");}).withFailureHandler(error=>{input.value="";button.disabled=false;message.textContent="Biodata loaded, but private documents could not be listed: "+(error&&error.message?error.message:"unknown error");window.top.postMessage({type:"BIODATA_AUTH_SUCCESS",payload:{profile:data,cv:cv,docs:{ok:false,files:[]}}},"*");}).getPrivateDocumentation(result.token);}).withFailureHandler(error=>{google.script.run.withSuccessHandler(docs=>{input.value="";button.disabled=false;message.textContent="";window.top.postMessage({type:"BIODATA_AUTH_SUCCESS",payload:{profile:data,cv:{ok:false,message:"CV could not be loaded."},docs:docs}},"*");}).withFailureHandler(()=>{input.value="";button.disabled=false;window.top.postMessage({type:"BIODATA_AUTH_SUCCESS",payload:{profile:data,cv:{ok:false,message:"CV could not be loaded."},docs:{ok:false,files:[]}}},"*");}).getPrivateDocumentation(result.token);}).getPrivateCv(result.token);}).withFailureHandler(error=>{message.style.color="#b33d35";message.textContent=error&&error.message?error.message:"Could not load private biodata.";button.disabled=false;}).getPrivateData(result.token);
 }).withFailureHandler(error=>{message.style.color="#b33d35";message.textContent=error&&error.message?error.message:"Authentication service unavailable.";button.disabled=false;}).verifyPassword(password,clientId);
+});
+let activeSessionToken=null;
+window.addEventListener("message",event=>{
+ const data=event.data;
+ if(!data||data.type!=="BIODATA_GET_PRIVATE_FILE"||!activeSessionToken||typeof data.requestId!=="string")return;
+ google.script.run.withSuccessHandler(result=>{
+  window.top.postMessage({type:"BIODATA_PRIVATE_FILE_RESULT",requestId:data.requestId,result:result},"*");
+ }).withFailureHandler(error=>{
+  window.top.postMessage({type:"BIODATA_PRIVATE_FILE_RESULT",requestId:data.requestId,error:error&&error.message?error.message:"Could not load private file."},"*");
+ }).getPrivateDocumentationFile(activeSessionToken,data.fileId);
 });
 </script></body></html>

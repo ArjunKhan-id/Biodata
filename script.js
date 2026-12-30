@@ -2,7 +2,7 @@
 const PRIVATE_ACCESS_CONFIG = { appsScriptUrl: "https://script.google.com/macros/s/AKfycby0IbUs_wRjpyOvWtIvt8s_vHrGgd-ctlA134YoDQK75mg0JcUDzcion0-fVgHCDRQNow/exec" };
 const modal=document.getElementById("private-modal"),frame=document.getElementById("login-frame"),setupNotice=document.getElementById("setup-notice"),privateResult=document.getElementById("private-result");
 const isConfigured=/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(PRIVATE_ACCESS_CONFIG.appsScriptUrl);
-let privateExpiryTimer=null,privateCvObjectUrl=null;
+let privateExpiryTimer=null,privateCvObjectUrl=null,privateDocumentObjectUrls=[];
 function openPrivateModal(){
   modal.classList.add("is-open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   privateResult.hidden=true;privateResult.replaceChildren();
@@ -11,7 +11,7 @@ function openPrivateModal(){
 }
 function clearPrivateData(){
   if(privateExpiryTimer)clearTimeout(privateExpiryTimer);
-  privateExpiryTimer=null;if(privateCvObjectUrl){URL.revokeObjectURL(privateCvObjectUrl);privateCvObjectUrl=null;}privateResult.replaceChildren();privateResult.hidden=true;frame.hidden=false;
+  privateExpiryTimer=null;if(privateCvObjectUrl){URL.revokeObjectURL(privateCvObjectUrl);privateCvObjectUrl=null;}privateDocumentObjectUrls.forEach(url=>URL.revokeObjectURL(url));privateDocumentObjectUrls=[];privateResult.replaceChildren();privateResult.hidden=true;frame.hidden=false;
 }
 function closePrivateModal(){clearPrivateData();modal.classList.remove("is-open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";}
 ["open-private-hero"].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener("click",openPrivateModal);});
@@ -20,40 +20,63 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.con
 function addPrivateRow(container,label,value){if(value===undefined||value===null||value==="")return;const row=document.createElement("div");row.className="private-row";const heading=document.createElement("div");heading.className="private-label";heading.textContent=label;const content=document.createElement("p");content.className="private-value";content.textContent=String(value);row.append(heading,content);container.appendChild(row);}
 function renderPrivateData(payload){
   frame.hidden=true;privateResult.hidden=false;privateResult.replaceChildren();
-  const profile=payload&&payload.profile?payload.profile:payload;
-  const cv=payload&&payload.cv?payload.cv:null;
+  const profile=payload&&payload.profile?payload.profile:payload,cv=payload&&payload.cv?payload.cv:null;
+  const docs=payload&&payload.docs&&Array.isArray(payload.docs.files)?payload.docs.files:[];
   const tabs=document.createElement("div");tabs.className="private-tabs";tabs.setAttribute("role","tablist");
-  const academicTab=document.createElement("button");academicTab.type="button";academicTab.className="private-tab is-active";academicTab.textContent="Akademisi";academicTab.setAttribute("role","tab");academicTab.setAttribute("aria-selected","true");
-  const cvTab=document.createElement("button");cvTab.type="button";cvTab.className="private-tab";cvTab.textContent="File CV";cvTab.setAttribute("role","tab");cvTab.setAttribute("aria-selected","false");
-  const academicPanel=document.createElement("section");academicPanel.className="private-panel";
-  const cvPanel=document.createElement("section");cvPanel.className="private-panel";cvPanel.hidden=true;
-  const intro=document.createElement("p");intro.className="private-intro";intro.textContent="Academic profile";academicPanel.appendChild(intro);
-  const sections=profile&&Array.isArray(profile.sections)?profile.sections:[];
-  sections.forEach(section=>{
-    const card=document.createElement("div");card.className="private-section";
-    const h=document.createElement("h3");h.textContent=section.title||"Academic information";card.appendChild(h);
-    if(section.fields&&typeof section.fields==="object")Object.entries(section.fields).forEach(([label,value])=>addPrivateRow(card,label,value));
-    academicPanel.appendChild(card);
+  const panels={};
+  const tabDefs=[["academic","Akademisi"],["cv","File CV"],["docs","Dokumentasi"]];
+  tabDefs.forEach(([key,label],i)=>{
+    const tab=document.createElement("button");tab.type="button";tab.className="private-tab"+(i===0?" is-active":"");tab.textContent=label;tab.setAttribute("role","tab");tab.setAttribute("aria-selected",String(i===0));
+    const panel=document.createElement("section");panel.className="private-panel";panel.hidden=i!==0;panels[key]=panel;
+    tab.addEventListener("click",()=>{Object.keys(panels).forEach(k=>panels[k].hidden=k!==key);tabs.querySelectorAll(".private-tab").forEach((t,j)=>{t.classList.toggle("is-active",j===i);t.setAttribute("aria-selected",String(j===i));});});
+    tabs.appendChild(tab);
   });
-  if(!sections.length){const p=document.createElement("p");p.textContent="Academic profile has not been configured in Google Drive yet.";academicPanel.appendChild(p);}
-  const cvHeading=document.createElement("h3");cvHeading.textContent="Curriculum Vitae";cvPanel.appendChild(cvHeading);
+  const intro=document.createElement("p");intro.className="private-intro";intro.textContent="Academic profile";panels.academic.appendChild(intro);
+  const sections=profile&&Array.isArray(profile.sections)?profile.sections:[];
+  sections.forEach(section=>{const card=document.createElement("div");card.className="private-section";const h=document.createElement("h3");h.textContent=section.title||"Academic information";card.appendChild(h);if(section.fields&&typeof section.fields==="object")Object.entries(section.fields).forEach(([label,value])=>addPrivateRow(card,label,value));panels.academic.appendChild(card);});
+  if(!sections.length){const p=document.createElement("p");p.textContent="Academic profile has not been configured in Google Drive yet.";panels.academic.appendChild(p);}
+  const cvHeading=document.createElement("h3");cvHeading.textContent="Curriculum Vitae";panels.cv.appendChild(cvHeading);
   if(cv&&cv.base64&&cv.mimeType==="application/pdf"){
     const binary=atob(cv.base64),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-    const blob=new Blob([bytes],{type:"application/pdf"});const url=URL.createObjectURL(blob);privateCvObjectUrl=url;
-    const viewer=document.createElement("iframe");viewer.className="private-cv-viewer";viewer.src=url+"#toolbar=1&navpanes=0";viewer.title="CV PDF preview";cvPanel.appendChild(viewer);
+    const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));privateCvObjectUrl=url;
+    const viewer=document.createElement("iframe");viewer.className="private-cv-viewer";viewer.src=url+"#toolbar=1&navpanes=0";viewer.title="CV PDF preview";panels.cv.appendChild(viewer);
+    const actions=document.createElement("div");actions.className="private-cv-actions";const download=document.createElement("a");download.className="button button-primary";download.href=url;download.download=cv.name||"CV.pdf";download.textContent="Download CV";actions.appendChild(download);panels.cv.appendChild(actions);
+  }else{const p=document.createElement("p");p.textContent=(cv&&cv.message)||"CV PDF has not been configured in Google Drive.";panels.cv.appendChild(p);}
+  const docsHeading=document.createElement("p");docsHeading.className="private-intro";docsHeading.textContent="Dokumentasi privat dari Google Drive.";panels.docs.appendChild(docsHeading);
+  const docsList=document.createElement("div");docsList.className="private-doc-list";panels.docs.appendChild(docsList);
+  if(!docs.length){const p=document.createElement("p");p.textContent=payload&&payload.docs&&payload.docs.message?payload.docs.message:"Belum ada dokumentasi privat yang dapat ditampilkan.";docsList.appendChild(p);}
+  docs.forEach(file=>{
+    const item=document.createElement("div");item.className="private-section";item.style.marginBottom="10px";
+    const heading=document.createElement("h3");heading.textContent=file.name;const detail=document.createElement("p");detail.className="private-intro";detail.textContent=(file.kind==="pdf"?"PDF":"Gambar")+" · "+Math.max(1,Math.round((file.size||0)/1024))+" KB";
     const actions=document.createElement("div");actions.className="private-cv-actions";
-    const download=document.createElement("a");download.className="button button-primary";download.href=url;download.download=cv.name||"CV.pdf";download.textContent="Download CV";
-    actions.appendChild(download);cvPanel.appendChild(actions);
-  }else{const p=document.createElement("p");p.textContent=(cv&&cv.message)||"CV PDF has not been configured in Google Drive.";cvPanel.appendChild(p);}
-  function activate(which){
-    const showAcademic=which==="academic";academicPanel.hidden=!showAcademic;cvPanel.hidden=showAcademic;
-    academicTab.classList.toggle("is-active",showAcademic);cvTab.classList.toggle("is-active",!showAcademic);
-    academicTab.setAttribute("aria-selected",String(showAcademic));cvTab.setAttribute("aria-selected",String(!showAcademic));
-  }
-  academicTab.addEventListener("click",()=>activate("academic"));cvTab.addEventListener("click",()=>activate("cv"));
-  tabs.append(academicTab,cvTab);privateResult.append(tabs,academicPanel,cvPanel);
+    const open=document.createElement("button");open.type="button";open.className="button button-ghost";open.textContent="Preview";open.addEventListener("click",()=>loadPrivateDocument(file,item));
+    actions.appendChild(open);item.append(heading,detail,actions);docsList.appendChild(item);
+  });
+  tabs.querySelectorAll(".private-tab").forEach((tab,i)=>{tab.setAttribute("aria-controls","private-panel-"+i);});
+  [panels.academic,panels.cv,panels.docs].forEach((panel,i)=>{panel.id="private-panel-"+i;});
+  privateResult.append(tabs,panels.academic,panels.cv,panels.docs);
   const close=document.createElement("button");close.type="button";close.className="button button-ghost private-close-button";close.textContent="Close";close.addEventListener("click",closePrivateModal);privateResult.appendChild(close);
   privateExpiryTimer=setTimeout(()=>{clearPrivateData();const notice=document.createElement("p");notice.textContent="Your private session expired. Enter the password again to continue.";privateResult.appendChild(notice);privateResult.hidden=false;},20*60*1000);
+}
+function loadPrivateDocument(file,container){
+  const requestId="private-doc-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+  const button=container.querySelector("button");if(button){button.disabled=true;button.textContent="Loading…";}
+  const handler=event=>{
+    if(!event.data||event.data.type!=="BIODATA_PRIVATE_FILE_RESULT"||event.data.requestId!==requestId)return;
+    window.removeEventListener("message",handler);
+    if(button){button.disabled=false;button.textContent="Preview";}
+    if(event.data.error){const p=document.createElement("p");p.textContent=event.data.error;container.appendChild(p);return;}
+    const result=event.data.result;if(!result||!result.base64)return;
+    const binary=atob(result.base64),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([bytes],{type:result.mimeType}));privateDocumentObjectUrls.push(url);
+    const preview=document.createElement(result.mimeType==="application/pdf"?"iframe":"img");preview.className=result.mimeType==="application/pdf"?"private-cv-viewer":"private-doc-image";
+    if(preview.tagName==="IFRAME")preview.src=url;else{preview.src=url;preview.alt=result.name;}
+    const download=document.createElement("a");download.className="button button-primary";download.href=url;download.download=result.name;download.textContent="Download";
+    const existing=container.querySelector(".private-doc-preview");if(existing)existing.remove();
+    const wrap=document.createElement("div");wrap.className="private-doc-preview";wrap.append(preview,download);container.appendChild(wrap);
+  };
+  window.addEventListener("message",handler);
+  frame.contentWindow.postMessage({type:"BIODATA_GET_PRIVATE_FILE",requestId:requestId,fileId:file.id},"*");
 }
 window.addEventListener("message",event=>{
   const trustedOrigin=event.origin==="https://script.google.com"||event.origin.endsWith(".googleusercontent.com");
@@ -163,6 +186,12 @@ const docsGrid=document.getElementById("documentation-grid");
 const docsStatus=document.getElementById("documentation-status");
 const docsSearch=document.getElementById("documentation-search");
 const docsFilter=document.getElementById("documentation-filter");
+const docsToolbar=document.querySelector(".documentation-toolbar");
+const docsCategoryFilter=document.createElement("select");
+docsCategoryFilter.id="documentation-category-filter";
+docsCategoryFilter.setAttribute("aria-label","Filter documentation category");
+docsCategoryFilter.innerHTML='<option value="all">All categories</option><option value="Projek">Projects</option><option value="Dokumentasi">Documentation</option><option value="Prestasi">Achievements</option>';
+if(docsToolbar&&docsFilter)docsToolbar.insertBefore(docsCategoryFilter,docsFilter);
 const docsViewer=document.getElementById("documentation-viewer");
 const docsViewerTitle=document.getElementById("documentation-viewer-title");
 const docsViewerContent=document.getElementById("documentation-viewer-content");
@@ -184,15 +213,19 @@ function updateDocumentationLanguage(){
   docsFilter.options[0].text=id?"Semua berkas":"All files";
   docsFilter.options[1].text=id?"Foto":"Photos";
   docsFilter.options[2].text=id?"Dokumen PDF":"PDF documents";
+  docsCategoryFilter.options[0].text=id?"Semua kategori":"All categories";
+  docsCategoryFilter.options[1].text=id?"Projek":"Projects";
+  docsCategoryFilter.options[2].text=id?"Dokumentasi":"Documentation";
+  docsCategoryFilter.options[3].text=id?"Prestasi":"Achievements";
   if(documentationFiles.length)renderDocumentation();
 }
 function renderDocumentation(){
   const id=currentLanguage==="id";
-  const query=docsSearch.value.trim().toLowerCase(),filter=docsFilter.value;
+  const query=docsSearch.value.trim().toLowerCase(),filter=docsFilter.value,categoryFilter=docsCategoryFilter.value;
   const filtered=documentationFiles.filter(file=>{
     const matchesType=filter==="all"||(filter==="image"&&file.kind==="image")||(filter==="pdf"&&file.kind==="pdf");
     const haystack=[file.name,file.description,file.category].join(" ").toLowerCase();
-    return matchesType&&haystack.includes(query);
+    return matchesType&&(categoryFilter==="all"||file.category===categoryFilter)&&haystack.includes(query);
   });
   docsGrid.replaceChildren();
   docsStatus.textContent=filtered.length?(id?filtered.length+" berkas ditemukan.":filtered.length+" file(s) found."):(id?"Tidak ada dokumentasi yang cocok.":"No matching documentation found.");
@@ -203,7 +236,7 @@ function renderDocumentation(){
     else{const icon=document.createElement("span");icon.className="documentation-pdf-icon";icon.innerHTML='<i class="fa-solid fa-file-pdf"></i>';preview.appendChild(icon);}
     preview.addEventListener("click",()=>openDocumentationPreview(file));
     const body=document.createElement("div");body.className="documentation-card-body";
-    const category=document.createElement("span");category.className="documentation-category";category.textContent=file.kind==="pdf"?(id?"DOKUMEN PDF":"PDF DOCUMENT"):(id?"FOTO":"PHOTO");
+    const category=document.createElement("span");category.className="documentation-category";category.textContent=(id?file.category:file.category==="Projek"?"PROJECTS":file.category==="Dokumentasi"?"DOCUMENTATION":"ACHIEVEMENTS")+" · "+(file.kind==="pdf"?(id?"PDF":"PDF"):(id?"FOTO":"PHOTO"));
     const title=document.createElement("h3");title.textContent=file.name;
     const description=document.createElement("p");description.textContent=file.description||(id?"Tidak ada deskripsi.":"No description provided.");
     const actions=document.createElement("div");actions.className="documentation-actions";
@@ -219,7 +252,7 @@ function openDocumentationPreview(file){
   docsViewer.classList.add("is-open");docsViewer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
 }
 function closeDocumentationPreview(){docsViewer.classList.remove("is-open");docsViewer.setAttribute("aria-hidden","true");docsViewerContent.replaceChildren();document.body.style.overflow="";}
-docsSearch.addEventListener("input",renderDocumentation);docsFilter.addEventListener("change",renderDocumentation);
+docsSearch.addEventListener("input",renderDocumentation);docsFilter.addEventListener("change",renderDocumentation);docsCategoryFilter.addEventListener("change",renderDocumentation);
 document.getElementById("documentation-viewer-close").addEventListener("click",closeDocumentationPreview);
 docsViewer.querySelector("[data-close-document]").addEventListener("click",closeDocumentationPreview);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&docsViewer.classList.contains("is-open"))closeDocumentationPreview();});
