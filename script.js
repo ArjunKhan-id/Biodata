@@ -135,7 +135,11 @@ menuToggle.addEventListener("click",()=>{const open=navLinks.classList.toggle("i
 navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{navLinks.classList.remove("is-open");menuToggle.setAttribute("aria-expanded","false");}));
 /* Keep the selected navigation item synchronized with the visible section. */
 const sectionLinks=[...navLinks.querySelectorAll('a[href^="#"]')];
-const observedSections=sectionLinks.map(link=>document.querySelector(link.getAttribute("href"))).filter(Boolean);
+const observedSections=sectionLinks
+  .map(link=>document.querySelector(link.getAttribute("href")))
+  .filter(Boolean);
+const navBar=document.querySelector(".nav-bar");
+
 function setActiveNav(sectionId){
   sectionLinks.forEach(link=>{
     const active=link.getAttribute("href")==="#"+sectionId;
@@ -144,18 +148,44 @@ function setActiveNav(sectionId){
     else link.removeAttribute("aria-current");
   });
 }
-sectionLinks.forEach(link=>link.addEventListener("click",()=>{
-  const target=link.getAttribute("href").slice(1);
-  setActiveNav(target);
-}));
-if("IntersectionObserver" in window&&observedSections.length){
-  const navObserver=new IntersectionObserver(entries=>{
-    const visible=entries.filter(entry=>entry.isIntersecting)
-      .sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
-    if(visible)setActiveNav(visible.target.id);
-  },{rootMargin:"-105px 0px -58% 0px",threshold:[0,.1,.25,.5]});
-  observedSections.forEach(section=>navObserver.observe(section));
+
+function updateActiveNav(){
+  if(!observedSections.length)return;
+  const navHeight=navBar?navBar.getBoundingClientRect().height:0;
+  const activationLine=navHeight+20;
+  let currentSection=null;
+
+  observedSections.forEach(section=>{
+    if(section.getBoundingClientRect().top<=activationLine){
+      currentSection=section.id;
+    }
+  });
+
+  if(currentSection)setActiveNav(currentSection);
+  else sectionLinks.forEach(link=>{
+    link.classList.remove("active");
+    link.removeAttribute("aria-current");
+  });
 }
+
+let navUpdatePending=false;
+function scheduleActiveNavUpdate(){
+  if(navUpdatePending)return;
+  navUpdatePending=true;
+  requestAnimationFrame(()=>{
+    updateActiveNav();
+    navUpdatePending=false;
+  });
+}
+
+sectionLinks.forEach(link=>link.addEventListener("click",()=>{
+  setActiveNav(link.getAttribute("href").slice(1));
+  scheduleActiveNavUpdate();
+}));
+
+window.addEventListener("scroll",scheduleActiveNavUpdate,{passive:true});
+window.addEventListener("resize",scheduleActiveNavUpdate);
+updateActiveNav();
 
 const yearElement=document.getElementById("year");
 if(yearElement)yearElement.textContent=new Date().getFullYear();
