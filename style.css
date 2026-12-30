@@ -366,3 +366,8 @@ body.dark-mode .private-document-icon{color:#9de2fa}
 body.dark-mode .private-section-heading h2,body.dark-mode .private-document-body h3{color:#e5edf4}
 @media(max-width:900px){.private-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.private-hero{min-height:250px;border-radius:15px}.private-hero-content{padding:24px}.private-avatar{width:76px;height:76px}.private-page-nav{gap:6px}.private-page-nav a{padding:8px 10px;font-size:.72rem}.private-page-section{padding:20px 0}.private-gallery{grid-template-columns:1fr}.private-document-preview{height:210px}.private-page .private-section{padding:15px}.private-cv-viewer{height:62vh}}
+
+.private-about-card{max-width:900px}
+.private-about-paragraph{margin:0 0 16px;color:var(--ink);font-size:.94rem;line-height:1.85}
+.private-about-paragraph:last-child{margin-bottom:0}
+body.dark-mode .private-about-paragraph{color:#e5edf4}
