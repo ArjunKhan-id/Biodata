@@ -39,7 +39,7 @@ function renderPrivateData(payload){
   heroContent.append(eyebrow,name,subtitle);hero.appendChild(heroContent);page.appendChild(hero);
 
   const nav=document.createElement("nav");nav.className="private-page-nav";nav.setAttribute("aria-label","Private page sections");
-  [["profile","Profile"],["documentation","Documentation"],["curriculum-vitae","Curriculum Vitae"]].forEach(([id,label])=>{
+  [["profile","Profile"],["about-me","About Me"],["documentation","Documentation"]].forEach(([id,label])=>{
     const link=document.createElement("a");link.href="#private-"+id;link.textContent=label;nav.appendChild(link);
   });
   page.appendChild(nav);
@@ -67,9 +67,23 @@ function renderPrivateData(payload){
   }
   page.appendChild(profileSection);
 
+  const aboutSection=document.createElement("section");aboutSection.className="private-page-section";aboutSection.id="private-about-me";
+  const aboutHeading=document.createElement("div");aboutHeading.className="private-section-heading";
+  const aboutEyebrow=document.createElement("p");aboutEyebrow.className="private-eyebrow";aboutEyebrow.textContent="02 / ABOUT ME";
+  const aboutTitle=document.createElement("h2");aboutTitle.textContent="My story and motivation";
+  aboutHeading.append(aboutEyebrow,aboutTitle);aboutSection.appendChild(aboutHeading);
+  const aboutCard=document.createElement("article");aboutCard.className="private-section private-about-card";
+  [
+    "Ketertarikan saya pada robotika dan STEM berawal sejak kecil, ketika saya senang mengotak-atik mainan seperti mobil, kapal, dinamo, Tamiya, dan mainan RC lainnya.",
+    "Ketertarikan itu berkembang melalui pertemuan dengan orang-orang yang menginspirasi saya, termasuk kakak sepupu yang bekerja sebagai teknisi elektronik dan teman SMP yang memiliki hobi serupa di bidang elektronika. Saya menikmati proses mencoba, memahami cara kerja suatu alat, dan mencari solusi ketika menghadapi masalah.",
+    "Saya menyadari bahwa kemampuan tidak hanya dibangun dari pengetahuan, tetapi juga melalui kedisiplinan dan kemauan untuk terus berkembang. Melalui kegiatan bersama teman, saya belajar pentingnya kerja sama, berbagi ide, dan saling membantu. Saya juga berusaha menjadi pribadi yang amanah dan dapat dipercaya.",
+    "Ke depannya, saya ingin memperdalam ilmu sains dan teknik (STEM) serta mengembangkan kemampuan untuk menyelesaikan masalah nyata. Saya bercita-cita melanjutkan pendidikan ke perguruan tinggi luar negeri yang mendukung perkembangan akademik dan keterampilan saya, lalu menghasilkan karya yang bermanfaat bagi masyarakat. Bagi saya, keberhasilan bukan hanya tentang pencapaian pribadi, tetapi juga tentang bagaimana ilmu dapat memberi manfaat bagi orang lain."
+  ].forEach(text=>{const paragraph=document.createElement("p");paragraph.className="private-about-paragraph";paragraph.textContent=text;aboutCard.appendChild(paragraph);});
+  aboutSection.appendChild(aboutCard);page.appendChild(aboutSection);
+
   const docsSection=document.createElement("section");docsSection.className="private-page-section";docsSection.id="private-documentation";
   const docsHeading=document.createElement("div");docsHeading.className="private-section-heading";
-  const docsEyebrow=document.createElement("p");docsEyebrow.className="private-eyebrow";docsEyebrow.textContent="02 / DOCUMENTATION";
+  const docsEyebrow=document.createElement("p");docsEyebrow.className="private-eyebrow";docsEyebrow.textContent="03 / DOCUMENTATION";
   const docsTitle=document.createElement("h2");docsTitle.textContent="Photos and documents";
   docsHeading.append(docsEyebrow,docsTitle);docsSection.appendChild(docsHeading);
   const docsIntro=document.createElement("p");docsIntro.className="private-section-intro";docsIntro.textContent="A visual archive of activities, projects, certificates, and learning records.";docsSection.appendChild(docsIntro);
@@ -101,24 +115,8 @@ function renderPrivateData(payload){
   }
   page.appendChild(docsSection);
 
-  const cvSection=document.createElement("section");cvSection.className="private-page-section";cvSection.id="private-curriculum-vitae";
-  const cvHeading=document.createElement("div");cvHeading.className="private-section-heading";
-  const cvEyebrow=document.createElement("p");cvEyebrow.className="private-eyebrow";cvEyebrow.textContent="03 / CURRICULUM VITAE";
-  const cvTitle=document.createElement("h2");cvTitle.textContent="Curriculum Vitae";
-  cvHeading.append(cvEyebrow,cvTitle);cvSection.appendChild(cvHeading);
-  if(cv&&cv.base64&&cv.mimeType==="application/pdf"){
-    const binary=atob(cv.base64),bytes=new Uint8Array(binary.length);
-    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-    const blob=new Blob([bytes],{type:"application/pdf"});const url=URL.createObjectURL(blob);privateCvObjectUrl=url;
-    const viewer=document.createElement("iframe");viewer.className="private-cv-viewer";viewer.src=url+"#toolbar=1&navpanes=0";viewer.title="CV PDF preview";cvSection.appendChild(viewer);
-    const actions=document.createElement("div");actions.className="private-cv-actions";
-    const download=document.createElement("a");download.className="button button-primary";download.href=url;download.download=cv.name||"CV.pdf";download.textContent="Download CV";
-    actions.appendChild(download);cvSection.appendChild(actions);
-  }else{
-    const empty=document.createElement("p");empty.className="private-empty";empty.textContent=(cv&&cv.message)||"CV PDF has not been configured in Google Drive.";cvSection.appendChild(empty);
-  }
-  page.appendChild(cvSection);
-  const footer=document.createElement("footer");footer.className="private-page-footer";footer.textContent="Private information · Access is limited to the authenticated session.";page.appendChild(footer);
+
+  const footer=document.createElement("footer");footer.className="private-page-footer";footer.textContent="Private profile · Access is limited to the authenticated session.";page.appendChild(footer);
   privateResult.appendChild(page);
   const close=document.createElement("button");close.type="button";close.className="button button-ghost private-close-button";close.textContent="Close private page";close.addEventListener("click",closePrivateModal);privateResult.appendChild(close);
   privateExpiryTimer=setTimeout(()=>{clearPrivateData();const notice=document.createElement("p");notice.className="private-session-expired";notice.textContent="Your private session expired. Enter the password again to continue.";privateResult.appendChild(notice);privateResult.hidden=false;},20*60*1000);
