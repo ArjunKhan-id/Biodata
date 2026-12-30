@@ -1,10 +1,10 @@
 /* Private biodata frontend. Private records are requested only after Worker authentication. */
 "use strict";
 const CONFIG={workerUrl:"https://biodata.arscience3.workers.dev"};
-const frame=document.getElementById("login-frame"),setupNotice=document.getElementById("setup-notice"),result=document.getElementById("private-result");
+const loginCard=document.getElementById("login-card"),loginForm=document.getElementById("private-login-form"),passwordInput=document.getElementById("private-password"),passwordToggle=document.getElementById("private-password-toggle"),loginSubmit=document.getElementById("private-login-submit"),loginStatus=document.getElementById("private-login-status"),setupNotice=document.getElementById("setup-notice"),result=document.getElementById("private-result");
 const configured=/^https:\/\/[^/]+\.workers\.dev$/.test(CONFIG.workerUrl);
 let sessionEndsAt=0,sessionInterval=null,cvObjectUrl=null,activeToken=null,currentLanguage="id";
-if(!configured){setupNotice.hidden=false;frame.hidden=true;}else{frame.src="login.html";}
+if(!configured){setupNotice.hidden=false;loginCard.hidden=true;}
 function el(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
 function addRow(container,label,value){
  if(value===undefined||value===null||value==="")return;
@@ -17,7 +17,7 @@ function revokeCv(){if(cvObjectUrl){URL.revokeObjectURL(cvObjectUrl);cvObjectUrl
 function stopTimer(){if(sessionInterval)clearInterval(sessionInterval);sessionInterval=null;sessionEndsAt=0;}
 function clearSession(){
  stopTimer();activeToken=null;revokeCv();result.replaceChildren();result.hidden=true;
- frame.hidden=false;frame.src="login.html";
+ loginCard.hidden=false;passwordInput.value="";loginStatus.textContent="";
 }
 function formatTime(ms){const total=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0");}
 function startTimer(){
@@ -27,7 +27,7 @@ function startTimer(){
   const remaining=sessionEndsAt-Date.now();
   if(time)time.textContent=formatTime(remaining);
   if(bar)bar.classList.toggle("is-warning",remaining<=5*60*1000);
-  if(remaining<=0){stopTimer();activeToken=null;revokeCv();result.replaceChildren();const notice=el("div","setup-notice","Sesi akses telah berakhir. Silakan autentikasi kembali untuk membuka biodata.");result.append(notice);frame.hidden=false;frame.src="login.html";}
+  if(remaining<=0){stopTimer();activeToken=null;revokeCv();result.replaceChildren();const notice=el("div","setup-notice","Sesi akses telah berakhir. Silakan autentikasi kembali untuk membuka biodata.");result.append(notice);loginCard.hidden=false;passwordInput.value="";loginStatus.textContent="Sesi berakhir. Masukkan password kembali.";}
  };
  tick();sessionInterval=setInterval(tick,1000);
 }
@@ -64,7 +64,7 @@ function renderDocs(docs,section){
  section.append(gallery);
 }
 function renderPrivateData(payload){
- frame.hidden=true;result.hidden=false;result.replaceChildren();revokeCv();
+ loginCard.hidden=true;result.hidden=false;result.replaceChildren();revokeCv();
  activeToken=payload.token||null;
  const profile=payload.profile&&typeof payload.profile==="object"?payload.profile:payload;
  const docs=payload.docs||null,cv=payload.cv||null;
@@ -95,10 +95,26 @@ function renderPrivateData(payload){
  const close=el("button","button button-ghost","Keluar dari biodata privat");close.type="button";close.addEventListener("click",clearSession);result.append(close);
  startTimer();
 }
-window.addEventListener("message",event=>{
- if(event.origin!==location.origin||event.source!==frame.contentWindow||!event.data||typeof event.data!=="object")return;
- if(event.data.type==="BIODATA_AUTH_SUCCESS"&&event.data.payload)renderPrivateData(event.data.payload);
- if(event.data.type==="BIODATA_AUTH_ERROR")console.warn("Autentikasi biodata:",event.data.message||"Gagal");
+function makeClientId(){const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");}
+async function api(action,payload){
+ const response=await fetch(CONFIG.workerUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,payload})});
+ let data;try{data=await response.json();}catch{throw new Error("Server mengirim respons tidak valid (HTTP "+response.status+").");}
+ if(!response.ok||!data||data.ok!==true)throw new Error(data&&data.error||"Permintaan ke server gagal.");
+ return data.data;
+}
+passwordToggle.addEventListener("click",()=>{const show=passwordInput.type==="password";passwordInput.type=show?"text":"password";passwordToggle.textContent=show?"Sembunyikan":"Lihat";});
+loginForm.addEventListener("submit",async event=>{
+ event.preventDefault();const password=passwordInput.value;if(!password)return;
+ loginSubmit.disabled=true;loginStatus.textContent="Memverifikasi akses...";
+ try{
+  const auth=await api("verifyPassword",{password,clientId:makeClientId()});
+  if(!auth||!(auth.success===true||auth.ok===true)||!auth.token)throw new Error((auth&&auth.message)||"Password tidak sesuai atau akses ditolak.");
+  loginStatus.textContent="Mengambil biodata privat...";
+  const token=auth.token;
+  const [profile,cv,docs]=await Promise.all([api("getPrivateData",{token}),api("getPrivateCv",{token}).catch(error=>({error:error.message})),api("getPrivateDocumentation",{token}).catch(error=>({files:[],message:error.message}))]);
+  passwordInput.value="";loginStatus.textContent="Akses berhasil.";renderPrivateData({profile,cv,docs,token});
+ }catch(error){loginStatus.textContent=error.message||"Terjadi kesalahan.";}
+ finally{loginSubmit.disabled=false;}
 });
 const themeToggle=document.getElementById("theme-toggle"),sky=document.getElementById("sky-scene");
 function syncTheme(){
