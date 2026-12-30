@@ -87,7 +87,7 @@ function renderPrivateData(payload){
  const about=el("section","private-page-section");about.id="private-about";const ah=el("div","private-section-heading");ah.append(el("p","private-eyebrow","02 / ABOUT ME"),el("h2","","Tentang saya"));about.append(ah);
  const aboutText=profile.about||profile.biography||profile.story;
  if(aboutText){(Array.isArray(aboutText)?aboutText:[aboutText]).forEach(p=>about.append(el("p","private-about-paragraph",p)));}
- else about.append(el("p","private-empty-state","Bagian cerita pribadi belum diisi pada data Google Drive."));
+ else ["Ketertarikan saya pada robotika dan STEM berawal sejak kecil, ketika saya senang mengotak-atik mainan seperti mobil, kapal, dinamo, Tamiya, dan mainan RC lainnya.","Ketertarikan itu berkembang melalui pertemuan dengan orang-orang yang menginspirasi saya, termasuk kakak sepupu yang bekerja sebagai teknisi elektronik dan teman SMP yang memiliki hobi serupa di bidang elektronika. Saya menikmati proses mencoba, memahami cara kerja suatu alat, dan mencari solusi ketika menghadapi masalah.","Saya menyadari bahwa kemampuan tidak hanya dibangun dari pengetahuan, tetapi juga melalui kedisiplinan dan kemauan untuk terus berkembang. Melalui kegiatan bersama teman, saya belajar pentingnya kerja sama, berbagi ide, dan saling membantu. Saya juga berusaha menjadi pribadi yang amanah dan dapat dipercaya.","Ke depannya, saya ingin memperdalam ilmu sains dan teknik (STEM) serta mengembangkan kemampuan untuk menyelesaikan masalah nyata. Saya bercita-cita melanjutkan pendidikan ke perguruan tinggi luar negeri yang mendukung perkembangan akademik dan keterampilan saya, lalu menghasilkan karya yang bermanfaat bagi masyarakat."].forEach(p=>about.append(el("p","private-about-paragraph",p)));
  result.append(about);
  const cvSection=el("section","private-page-section");cvSection.id="private-cv";renderCv(cv,cvSection);result.append(cvSection);
  const docsSection=el("section","private-page-section");docsSection.id="private-documentation";renderDocs(docs,docsSection);result.append(docsSection);
@@ -109,6 +109,6 @@ function syncTheme(){
 }
 if(localStorage.getItem("portfolio-theme")==="dark")document.body.classList.add("dark-mode");
 syncTheme();themeToggle.addEventListener("click",()=>{document.body.classList.toggle("dark-mode");localStorage.setItem("portfolio-theme",document.body.classList.contains("dark-mode")?"dark":"light");syncTheme();});
-document.getElementById("language-toggle").addEventListener("click",e=>{currentLanguage=currentLanguage==="id"?"en":"id";e.currentTarget.textContent=currentLanguage.toUpperCase();document.documentElement.lang=currentLanguage;});
+
 const pageNav=[...document.querySelectorAll(".private-nav-links a")];
 pageNav.forEach(link=>link.addEventListener("click",()=>{pageNav.forEach(item=>item.classList.toggle("active",item===link));}));
